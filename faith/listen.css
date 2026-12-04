@@ -89,3 +89,6 @@ body.chatting #mini{display:none}
 .qcard.mid .qbar i{background:#D08A2E}.qcard.hi .qbar i{background:#C0392B}.qcard.hi .qtop b{color:#C0392B}
 .qcard .qnum{font-size:13px;color:var(--ink-soft)}.qcard .qnum b{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
 .qcard .qsub{font-size:11px;color:var(--ink-soft);margin-top:6px;line-height:1.45}
+
+.hero.lib{background:linear-gradient(135deg,#1f2a44,#3d4f7a 55%,#C9A24B)}
+.hero.lib .pl{font-size:24px}

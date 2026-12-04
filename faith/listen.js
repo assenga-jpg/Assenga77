@@ -61,7 +61,7 @@ const toggleFav=id=>{let f=favs();f=f.includes(id)?f.filter(x=>x!==id):[...f,id]
 function spokenFrom(ref,l){
   try{
     l=l==='en'?'en':'no';
-    const m=String(ref||'').match(/^\s*([1-3]?[A-Za-zÆØÅæøå]+)\s+(\d+):(\d+)(?:-(\d+))?\s*$/); if(!m)return '';
+    const m=String(ref||'').match(/^\s*([1-5]?[A-Za-zÆØÅæøå]+)\s+(\d+):(\d+)(?:-(\d+))?\s*$/); if(!m)return '';
     const id=findBook(m[1]); const b=id&&BIDX&&BIDX.find(x=>x.id===id); if(!b)return '';
     let nm=b[l]||''; if(!nm)return '';
     nm=l==='en'?nm.replace(/^III /,'Third ').replace(/^II /,'Second ').replace(/^I /,'First '):nm.replace(/^1\. /,'Første ').replace(/^2\. /,'Andre ').replace(/^3\. /,'Tredje ');
@@ -89,7 +89,7 @@ function allItems(){
   return out;
 }
 async function refTextL(ref,forceEn){
-  const m=ref.match(/^\s*([1-3]?[A-Za-zÆØÅæøå]+)\s+(\d+):(\d+)-(\d+)\s*$/); const id=findBook(m[1]);
+  const m=ref.match(/^\s*([1-5]?[A-Za-zÆØÅæøå]+)\s+(\d+):(\d+)-(\d+)\s*$/); const id=findBook(m[1]);
   const P=await passage(id,+m[2],+m[3],+m[4],forceEn); return {parts:P.vs,tr:P.tr};
 }
 const refText=async(ref,en)=>(await refTextL(ref,en)).parts;
@@ -346,6 +346,7 @@ function skip(sec){
   TTS.i=i; saveResume(true); if(TTS.playing)speakChunk();else uiTick();
 }
 function finishItem(){
+  try{if(TTS.item&&TTS.item.lib){libMarkHeard(TTS.item.id);libExtend()}}catch(e){}
   TTS.playing=false; mPause(); store.set('cf_resume',JSON.stringify({id:TTS.item.id,f:0}));
   if(TTS.queue[TTS.qi+1])goNext(true); else {uiTick();renderListen()}
 }
@@ -354,7 +355,7 @@ function goNext(auto){
   if(P&&P.id===nxt.id&&P.sig===MSIG()&&TTS.el&&TTS.mode==='audio'&&!TTS.keep){playPrefetched(nxt,P);return}   // ferdig lyd: bytt rett over
   startItem(nxt,TTS.queue,0,auto);
 }
-function nextItem(){if(TTS.queue[TTS.qi+1])goNext(false)}
+function nextItem(){try{if(TTS.item&&TTS.item.lib){libMarkHeard(TTS.item.id);libExtend()}}catch(e){} if(TTS.queue[TTS.qi+1])goNext(false)}
 function setSpeed(){const ss=[0.8,1,1.15,1.3,1.5],k=(ss.indexOf(TTS.speed)+1)%ss.length;TTS.speed=ss[k];store.set('cf_speed',String(TTS.speed));if(TTS.mode==='audio'&&TTS.el)TTS.el.playbackRate=TTS.speed*baseRate();else if(TTS.playing)speakChunk();uiTick()}
 function posState(){try{if(TTS.mode==='audio'&&TTS.el&&isFinite(TTS.el.duration)&&'mediaSession' in navigator)navigator.mediaSession.setPositionState({duration:TTS.el.duration,position:Math.min(TTS.el.currentTime,TTS.el.duration),playbackRate:TTS.speed*baseRate()})}catch(e){}}
 function setMedia(){
@@ -597,6 +598,7 @@ function est(item){return null}
 function renderListen(){
   const root=$('#listenRoot'); if(!root)return; const t=LN[lang]; root.innerHTML=''; const w=mk('div','ls rd'); root.appendChild(w);
   w.appendChild(mk('h1','',t.title)); w.appendChild(mk('div','lead',t.lead));
+  if(typeof libHero==='function')w.appendChild(libHero());
   const A=allItems(), ALL=[...A.bible,...A.guides,...A.stories];
   // dagens leksjon
   const g=dayOfYear%GUIDES.length; let l=GUIDES[g].L.findIndex((_,i)=>!gdone(g,i)); if(l<0)l=0;
@@ -607,8 +609,8 @@ function renderListen(){
   const h=mk('button','hero'); const hx=mk('div'); hx.appendChild(mk('small','',t.today)); hx.appendChild(mk('b','',dItem.title)); h.appendChild(hx); h.appendChild(mk('div','pl','▶'));
   h.onclick=()=>startItem(dItem,A.guides,0); w.appendChild(h);}
   // fortsett
-  const rs=jget('cf_resume',null), ri=rs&&[...ALL,...(typeof genArchive==='function'?[...genArchive('story'),...genArchive('lesson')].map(genItem):[])].find(x=>x.id===rs.id);
-  if(ri&&rs.f>0.02){const r=mk('button','hero alt'); const rx=mk('div'); rx.appendChild(mk('small','',t.resume)); rx.appendChild(mk('b','',ri.title)); r.appendChild(rx); r.appendChild(mk('div','pl','▶')); r.onclick=()=>startItem(ri,A[ri.kind]||[ri],rs.f); w.appendChild(r)}
+  const rs=jget('cf_resume',null), ri=rs&&[...ALL,...(typeof genArchive==='function'?[...genArchive('story'),...genArchive('lesson')].map(genItem):[])].find(x=>x.id===rs.id)||(rs&&typeof libById==='function'&&String(rs.id).startsWith('lib-')?libById(rs.id):null);
+  if(ri&&rs.f>0.02){const r=mk('button','hero alt'); const rx=mk('div'); rx.appendChild(mk('small','',t.resume)); rx.appendChild(mk('b','',ri.title)); r.appendChild(rx); r.appendChild(mk('div','pl','▶')); r.onclick=()=>ri.lib?libStart():startItem(ri,A[ri.kind]||[ri],rs.f); w.appendChild(r)}
   w.appendChild(qCardEl());
   // Lyd og musikk (åpne/lukk)
   const mo=store.get('cf_musopen','0')==='1';
