@@ -61,7 +61,29 @@ const LIBT={
 };
 const libHeard=()=>jget('cf_lib_heard',[]);
 const libTitles=()=>jget('cf_lib_titles',{});
-function libMarkHeard(id){if(!id||!id.startsWith('lib-'))return;const h=libHeard();if(!h.includes(id)){h.push(id);store.set('cf_lib_heard',JSON.stringify(h))}}
+function libMarkHeard(id){if(!id||!id.startsWith('lib-'))return;const h=libHeard();if(!h.includes(id)){h.push(id);store.set('cf_lib_heard',JSON.stringify(h))}libSyncSoon()}
+/* Hørt-listen synkes via serveren, så Catholic Faith og Nattklokka (egne hjemskjerm-apper på iPhone) vet om hverandre.
+   gen øker når noen nullstiller, så en enhet med gammel liste ikke legger alt tilbake. */
+const HEARD_KEY=location.hostname==='localhost'?'localtest01':'wm7k2q9xhv';   // lokal testing rører ikke Willys ekte liste
+function libSyncSoon(){clearTimeout(libSyncSoon.t);libSyncSoon.t=setTimeout(()=>libSync(),400)}
+function libSync(reset){
+  try{
+    return fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({heard:HEARD_KEY,add:reset?[]:libHeard(),reset:!!reset,gen:+store.get('cf_lib_gen',0)||0})})
+      .then(r=>r.ok?r.json():null).then(j=>{
+        if(!j||!Array.isArray(j.ids))return;
+        const myGen=+store.get('cf_lib_gen',0)||0, before=libHeard();
+        const h=j.gen>myGen?new Set(j.ids):new Set([...before,...j.ids]);
+        store.set('cf_lib_gen',String(j.gen)); store.set('cf_lib_heard',JSON.stringify([...h]));
+        if(h.size!==before.length||j.gen!==myGen)libSynced();
+      }).catch(()=>{});
+  }catch(e){return Promise.resolve()}
+}
+function libSynced(){try{
+  if(typeof lyPaint==='function'){lyPaint();if(typeof lyPaintSheet==='function'&&LYS.sheet)lyPaintSheet();return}
+  const o=document.querySelector('.hero.lib'); if(o&&typeof libHero==='function')o.replaceWith(libHero());
+}catch(e){}}
+libSync();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')libSync()});
 function libItem(e){
   const t=LIBT[lang], tt=libTitles()[e.id];
   const it={id:e.id,kind:'lib',lib:e,lang:'en',title:tt||(e.k==='b'?t.kinds.b+' · '+e.ref:e.topic),sub:t.kinds[e.k]+(e.ref?' · '+e.ref:'')};
@@ -99,7 +121,7 @@ function libExtend(){
 }
 function libStart(){
   let q=libQueue(30);
-  if(!q.length){if(!confirm(LIBT[lang].resetQ))return;store.set('cf_lib_heard','[]');q=libQueue(30)}
+  if(!q.length){if(!confirm(LIBT[lang].resetQ))return;store.set('cf_lib_heard','[]');clearTimeout(libSyncSoon.t);libSync(true);q=libQueue(30)}
   const rs=jget('cf_resume',null); const at=rs&&q[0]&&rs.id===q[0].id?rs.f:0;
   startItem(q[0],q,at);
 }
