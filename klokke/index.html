@@ -127,15 +127,20 @@
   .ly-note { font-size: 13px; opacity: .7; margin-top: 14px; line-height: 1.45; }
   /* klokka gjør plass når boksen er åpen */
   @media (orientation: portrait) {
-    html.ly-phone.ly-open { --big: 50vw; }
-    html.ly-phone.ly-open body { padding-bottom: 210px; }
+    html.ly-phone { --big: 58vw; }
+    html.ly-phone.ly-open { --big: 40vw; }
+    html.ly-phone.ly-open body { padding-bottom: 185px; }
   }
   @media (orientation: landscape) {
-    html.ly-phone.ly-open { --big: min(17vw, 46vh); }
-    html.ly-phone.ly-open body { padding-right: 330px; }
+    html.ly-phone { --big: min(25vw, 54vh); }
+    html.ly-phone.ly-open { --big: min(15vw, 40vh); }
+    html.ly-phone.ly-open body { padding-right: 290px; }
     html.ly-phone .ly-box { left: auto; width: 310px; }
-    html.ly-open .ly-toggle { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); right: calc(340px + env(safe-area-inset-right)); }
+    html.ly-open .ly-toggle { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); right: calc(332px + env(safe-area-inset-right)); }
   }
+  /* litt «zoomet ut» (Willy 2026-12-08): boksen, knappen og menyen 85 % */
+  html.ly-phone .ly-box, html.ly-phone .ly-toggle { zoom: .85; }
+  html.ly-phone .ly-sheet > * { zoom: .9; }
 </style>
 </head>
 <body>
@@ -220,6 +225,6 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
-<script src="lytt-shim.js?v=20261208c"></script>
+<script src="lytt-shim.js?v=20261208d"></script>
 </body>
 </html>

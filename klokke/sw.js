@@ -1,4 +1,4 @@
-var CACHE = 'nattklokke-v5';
+var CACHE = 'nattklokke-v6';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'lytt-shim.js', 'lytt.js'];
 
 self.addEventListener('install', function (e) {
