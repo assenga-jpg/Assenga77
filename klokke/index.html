@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Nattklokke">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Nattklokke</title>
+<style>
+  :root { --red: 255, 40, 30; --level: 0.25; --big: 28vw; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: rgba(var(--red), var(--level));
+    user-select: none; -webkit-user-select: none;
+  }
+  #wrap { text-align: center; transition: transform 1s; }
+  #time {
+    font-weight: 200; letter-spacing: -0.02em; line-height: 0.95;
+    font-size: var(--big); font-variant-numeric: tabular-nums;
+  }
+  #sec { font-size: calc(var(--big) * 0.22); font-weight: 200; margin-top: 1.5vh; font-variant-numeric: tabular-nums; }
+  #date { font-size: calc(var(--big) * 0.13); font-weight: 300; margin-top: 2vh; text-transform: capitalize; }
+
+  /* Liggende: alt på én linje, så stort som mulig */
+  @media (orientation: landscape) { :root { --big: min(29vw, 62vh); } }
+  /* Stående: timer over minutter, tallene fyller skjermen */
+  @media (orientation: portrait) {
+    :root { --big: 70vw; }
+    #time span { display: block; }
+    #time .colon { display: none; }
+  }
+  #hint { position: fixed; bottom: 4vh; left: 0; right: 0; text-align: center; font-size: 14px; opacity: 0; transition: opacity .6s; }
+  #hint.show { opacity: .6; }
+
+  /* ---------- Lytteboks (bare telefon) ---------- */
+  :root { --ui: calc(var(--level) + 0.2); }
+  .ly-ui { display: none; }
+  html.ly-phone .ly-toggle { display: grid; }
+  html.ly-phone.ly-open .ly-box { display: block; }
+  html.ly-phone .ly-sheet { display: flex; }
+  .ly-ui, .ly-ui button { font-family: "Helvetica Neue", Arial, sans-serif; color: rgba(var(--red), var(--ui)); }
+  .ly-ui button { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+  .ly-ui button:disabled { opacity: .35; }
+  .ly-toggle {
+    position: fixed; z-index: 5; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 48px; height: 48px; border-radius: 50%; place-items: center;
+    border: 1px solid rgba(var(--red), calc(var(--ui) * .35)) !important; background: rgba(var(--red), .04) !important;
+    transition: opacity .3s, transform .3s;
+  }
+  .ly-toggle svg { width: 22px; height: 22px; }
+  .ly-toggle.on { opacity: .55; }
+  html.ly-open .ly-toggle { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }
+  .ly-box {
+    position: fixed; z-index: 4; left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    padding: 16px 16px 12px; border-radius: 26px;
+    background: rgba(var(--red), .05); border: 1px solid rgba(var(--red), calc(var(--ui) * .28));
+    -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2);
+    animation: lyIn .35s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes lyIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+  .ly-head { display: flex; align-items: flex-start; gap: 10px; }
+  .ly-meta { flex: 1; min-width: 0; }
+  .ly-kind { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ly-title { font-size: 17px; font-weight: 500; margin-top: 3px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ly-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; flex: none; }
+  .ly-ic svg { width: 26px; height: 26px; }
+  .ly-ic.sm { width: 40px; height: 40px; margin: -6px -6px 0 0; }
+  .ly-ic.sm svg { width: 20px; height: 20px; }
+  .ly-ic.big { width: 60px; height: 60px; background: rgba(var(--red), calc(var(--ui) * .16)) !important; }
+  .ly-ic.big svg { width: 30px; height: 30px; }
+  .ly-ic:active { transform: scale(.92); }
+  .ly-tl { margin-top: 12px; }
+  .ly-ui input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0; display: block;
+  }
+  .ly-ui input[type=range]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(to right, rgba(var(--red), var(--ui)) var(--p, 0%), rgba(var(--red), calc(var(--ui) * .22)) var(--p, 0%));
+  }
+  .ly-ui input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: rgba(var(--red), calc(var(--ui) + .1));
+  }
+  .ly-ui input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(var(--red), calc(var(--ui) * .22)); }
+  .ly-ui input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: rgba(var(--red), var(--ui)); }
+  .ly-ui input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: rgba(var(--red), calc(var(--ui) + .1)); }
+  .ly-times { display: flex; justify-content: space-between; font-size: 12px; font-variant-numeric: tabular-nums; opacity: .75; margin-top: -2px; }
+  .ly-ctl { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding: 0 2px; }
+  .ly-spin { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(var(--red), calc(var(--ui) * .3)); border-top-color: rgba(var(--red), var(--ui)); animation: lySpin 1s linear infinite; }
+  @keyframes lySpin { to { transform: rotate(360deg); } }
+  /* innstillinger */
+  .ly-sheet { position: fixed; inset: 0; z-index: 6; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .ly-sheet.show { opacity: 1; pointer-events: auto; }
+  .ly-sheet-in {
+    width: 100%; max-width: 520px; max-height: 82vh; overflow: auto; background: #0b0302;
+    border: 1px solid rgba(var(--red), calc(var(--ui) * .25)); border-bottom: 0; border-radius: 24px 24px 0 0;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(30px); transition: transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .ly-sheet.show .ly-sheet-in { transform: none; }
+  .ly-sh-top { display: flex; align-items: center; justify-content: space-between; font-size: 18px; }
+  .ly-sh-top b { font-weight: 500; }
+  .ly-sh-h { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; margin: 18px 0 10px; }
+  .ly-sh-h.row { display: flex; align-items: center; justify-content: space-between; }
+  .ly-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ly-chips button, .ly-add, .ly-mrow { border: 1px solid rgba(var(--red), calc(var(--ui) * .3)) !important; border-radius: 999px; }
+  .ly-chips button { padding: 10px 14px; font-size: 14px; min-height: 42px; }
+  .ly-chips button.on, .ly-mrow.on { background: rgba(var(--red), calc(var(--ui) * .18)) !important; border-color: rgba(var(--red), var(--ui)) !important; }
+  .ly-sw { width: 50px; height: 30px; border-radius: 999px; position: relative; border: 1px solid rgba(var(--red), calc(var(--ui) * .4)) !important; }
+  .ly-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: rgba(var(--red), calc(var(--ui) * .5)); transition: transform .2s; }
+  .ly-sw.on { background: rgba(var(--red), calc(var(--ui) * .22)) !important; }
+  .ly-sw.on::after { transform: translateX(20px); background: rgba(var(--red), var(--ui)); }
+  .ly-mlist { display: flex; flex-direction: column; gap: 8px; }
+  .ly-mrow { display: flex; align-items: center; border-radius: 14px; }
+  .ly-mrow .nm { flex: 1; text-align: left; padding: 12px 14px; font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ly-mrow .del { width: 44px; height: 44px; opacity: .7; }
+  .ly-vol { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 14px; }
+  .ly-vol input { flex: 1; }
+  .ly-add { display: block; text-align: center; padding: 12px; margin-top: 12px; font-size: 14px; cursor: pointer; }
+  .ly-note { font-size: 13px; opacity: .7; margin-top: 14px; line-height: 1.45; }
+  /* klokka gjør plass når boksen er åpen */
+  @media (orientation: portrait) {
+    html.ly-phone.ly-open { --big: 50vw; }
+    html.ly-phone.ly-open body { padding-bottom: 210px; }
+  }
+  @media (orientation: landscape) {
+    html.ly-phone.ly-open { --big: min(17vw, 46vh); }
+    html.ly-phone.ly-open body { padding-right: 330px; }
+    html.ly-phone .ly-box { left: auto; width: 310px; }
+    html.ly-open .ly-toggle { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); right: calc(340px + env(safe-area-inset-right)); }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="time"><span id="hh">00</span><span class="colon">:</span><span id="mm">00</span></div>
+  <div id="sec">00</div>
+  <div id="date"></div>
+</div>
+<div id="hint"></div>
+
+<script>
+(function () {
+  var hh = document.getElementById('hh'), mm = document.getElementById('mm');
+  var sec = document.getElementById('sec'), dateEl = document.getElementById('date');
+  var wrap = document.getElementById('wrap'), hint = document.getElementById('hint');
+  var root = document.documentElement;
+
+  var modes = [
+    { name: 'Auto', level: null },
+    { name: 'Veldig svak', level: 0.12 },
+    { name: 'Svak', level: 0.25 },
+    { name: 'Middels', level: 0.5 },
+    { name: 'Sterk', level: 0.85 }
+  ];
+  var modeIndex = 0;
+  try { modeIndex = parseInt(localStorage.getItem('nc-mode') || '0', 10) || 0; } catch (e) {}
+
+  function autoLevel(d) {
+    var h = d.getHours() + d.getMinutes() / 60;
+    if (h >= 23 || h < 4) return 0.12;   // natt: veldig svak
+    if (h >= 4 && h < 7) return 0.25;    // tidlig morgen: svak, men lett å se
+    if (h >= 7 && h < 21) return 0.7;    // dag
+    return 0.4;                          // kveld
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function tick() {
+    var d = new Date();
+    hh.textContent = pad(d.getHours());
+    mm.textContent = pad(d.getMinutes());
+    sec.textContent = pad(d.getSeconds());
+    dateEl.textContent = d.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' });
+    var m = modes[modeIndex];
+    root.style.setProperty('--level', m.level === null ? autoLevel(d) : m.level);
+    var s = d.getMinutes() % 4; // flytt litt så skjermen ikke "brenner inn"
+    wrap.style.transform = 'translate(' + ((s - 1.5) * 6) + 'px,' + ((s % 2 ? 1 : -1) * 6) + 'px)';
+  }
+
+  function showHint(text) {
+    hint.textContent = text;
+    hint.classList.add('show');
+    clearTimeout(showHint.t);
+    showHint.t = setTimeout(function () { hint.classList.remove('show'); }, 2000);
+  }
+
+  var lock = null;
+  function wake() {
+    if (!('wakeLock' in navigator)) return;
+    navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') wake();
+  });
+
+  document.body.addEventListener('click', function (e) {
+    // trykk i lytteboksen bytter ikke lysnivå (composedPath virker også når knappen tegnes på nytt under trykket)
+    var path = e.composedPath ? e.composedPath() : [];
+    for (var i = 0; i < path.length; i++) { if (path[i].classList && path[i].classList.contains('ly-ui')) return; }
+    if (e.target.closest && e.target.closest('.ly-ui')) return;
+    modeIndex = (modeIndex + 1) % modes.length;
+    try { localStorage.setItem('nc-mode', modeIndex); } catch (e) {}
+    tick();
+    showHint('Lys: ' + modes[modeIndex].name);
+    wake();
+  });
+
+  tick();
+  setInterval(tick, 1000);
+  wake();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+<script src="lytt-shim.js?v=20261208a"></script>
+</body>
+</html>
