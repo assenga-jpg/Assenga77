@@ -29,7 +29,7 @@ function toast(msg) { const h = document.getElementById('hint'); if (!h) return;
 if (LY_ON) {
   document.documentElement.classList.add('ly-phone');
   fetch(FAITH + 'bible/index.json').then(r => r.json()).then(j => { BIDX = j }).catch(() => {});
-  const V = '20261208c';
+  const V = '20261209a';
   [FAITH + 'plan.js', FAITH + 'listen.js', FAITH + 'library.js', 'lytt.js'].forEach(src => {
     const s = document.createElement('script'); s.src = src + '?v=' + V; s.async = false; document.head.appendChild(s);
   });

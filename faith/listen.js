@@ -589,7 +589,40 @@ const MUS={
   },
   async remove(id){await IDB.del(id);if(this.sel===id)this.sel='ambient';await this.load();this.save();if(!remixCurrent()&&this.running)this.start();buildMusicPanel()}
 };
-MUS.load().then(()=>MUS.migrate()).catch(()=>{});
+/* ---------- Musikksynk: egne sanger deles mellom Catholic Faith og Nattklokka (egne hjemskjerm-apper på iPhone) via serveren ---------- */
+const MUS_SYNC=location.hostname==='localhost'?'localmus01':'wm7k2q9xhv';   // lokal testing rører ikke Willys ekte musikk
+const MSYNC={busy:false,again:false};
+const musPost=b=>fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({musList:MUS_SYNC},b))}).then(r=>r.ok?r.json():null);
+async function musSync(){
+  if(MSYNC.busy){MSYNC.again=true;return} MSYNC.busy=true;
+  try{
+    let ix=await musPost({}); if(!ix||!Array.isArray(ix.tracks))return;
+    const local=await IDB.all(); let changed=false;
+    const del=new Set(ix.del||[]), srv=new Set(ix.tracks.map(t=>t.id));
+    for(const t of local) if(del.has(t.id)){await IDB.del(t.id);changed=true}   // slettet i den andre appen
+    for(const t of local){   // nye sanger herfra: last opp
+      if(del.has(t.id)||srv.has(t.id))continue;
+      const blob=t.blob||new Blob([t.data],{type:t.type||'audio/mpeg'}); if(blob.size>24e6||blob.size<1000)continue;
+      const ty=/^(audio|video)\//.test(blob.type)?blob.type:'audio/mpeg';
+      try{const r=await fetch(WORKER_URL+'?mus='+MUS_SYNC+'&id='+encodeURIComponent(t.id)+'&name='+encodeURIComponent(t.name||''),{method:'POST',headers:{'Content-Type':ty},body:blob}); if(r.ok)ix=await r.json()}catch(e){}
+    }
+    const have=new Map(local.map(t=>[t.id,t]));
+    for(const sv of ix.tracks){   // sanger fra den andre appen: last ned (og ta med nytt navn)
+      const l=have.get(sv.id);
+      if(l){ if(!del.has(sv.id)&&sv.name&&l.name!==sv.name){l.name=sv.name;await IDB.putSafe(l.blob?l:{id:l.id,name:l.name,type:l.type,data:l.data});changed=true} continue }
+      try{const r=await fetch(WORKER_URL+'?mus='+MUS_SYNC+'&id='+encodeURIComponent(sv.id)); if(!r.ok)continue; const b=await r.blob(); if(b.size<1000)continue;
+        await IDB.putSafe({id:sv.id,name:sv.name,blob:new Blob([b],{type:sv.type||b.type||'audio/mpeg'})}); changed=true}catch(e){}
+    }
+    if(changed){await MUS.load(); MUS.bad={}; if(MUS.running&&!MUS.tracks.find(t=>t.id===MUS.sel))MUS.start(); buildMusicPanel()}
+  }catch(e){} finally{MSYNC.busy=false; if(MSYNC.again){MSYNC.again=false;setTimeout(musSync,500)}}
+}
+{ const rm=MUS.remove.bind(MUS), rn=MUS.rename.bind(MUS), ad=MUS.add.bind(MUS);
+  MUS.remove=async id=>{try{await musPost({id,del:true})}catch(e){} return rm(id)};
+  MUS.rename=async(id,name)=>{const r=await rn(id,name); const nm=String(name||'').trim().slice(0,80); if(nm)musPost({id,rename:nm}).catch(()=>{}); return r};
+  MUS.add=async files=>{const r=await ad(files); musSync(); return r};
+}
+MUS.load().then(()=>MUS.migrate()).catch(()=>{}).then(()=>musSync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')musSync()});
 
 /* ---------- Visning ---------- */
 let lt='bible';
