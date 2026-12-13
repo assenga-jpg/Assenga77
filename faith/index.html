@@ -7,7 +7,7 @@
 <title>Catholic Faith</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --cream:#FBF7EF; --ivory:#F4ECDD; --paper:#FFFDF8;
@@ -15,6 +15,7 @@
   --line:rgba(58,42,30,.12);
   --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
   --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+  --read:'Literata',Georgia,'Times New Roman',serif;   /* lesetekst: laget for skjerm, mye lettere å lese enn Cormorant */
   --ease:cubic-bezier(.22,.8,.24,1);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -96,7 +97,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;margin-
 .verse::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,22,12,.28),rgba(30,22,12,.62))}
 .verse>*:not(.pic){position:relative;z-index:1}
 .verse .meta{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.9}
-.verse q{font-family:var(--serif);font-size:25px;line-height:1.25;font-weight:500;quotes:"“" "”"}
+.verse q{font-family:var(--read);font-size:19px;line-height:1.45;font-weight:400;quotes:"“" "”"}
 .verse .ref{font-size:13px;letter-spacing:.14em;opacity:.92}
 .row{display:flex;gap:10px;margin-top:8px}
 .btn{flex:1;padding:13px 10px;border-radius:14px;font-size:14px;font-weight:500;letter-spacing:.03em;backdrop-filter:blur(10px);transition:transform .2s var(--ease),background .2s}
@@ -165,7 +166,7 @@ nav.tabs button.on svg{stroke:var(--gold)}
 .rtools{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .rtools .sz{display:flex;gap:6px}
 .rtools .sz button{width:38px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,253,248,.85);font-family:var(--serif);font-weight:600}
-.text{font-family:var(--serif);color:var(--ink);line-height:1.7;margin-top:6px;padding:14px 16px;border-radius:22px;background:rgba(255,253,248,.86);border:1px solid var(--line);backdrop-filter:blur(6px)}
+.text{font-family:var(--read);color:var(--ink);line-height:1.75;margin-top:6px;padding:14px 16px;border-radius:22px;background:rgba(255,253,248,.86);border:1px solid var(--line);backdrop-filter:blur(6px)}
 .text .v{cursor:pointer;border-radius:4px;transition:background .2s}
 .text .v sup{font-family:var(--sans);font-size:.5em;font-weight:600;color:var(--gold);margin:0 3px 0 5px;vertical-align:super}
 .text .v.sel{background:rgba(214,176,92,.38)}
@@ -194,7 +195,7 @@ nav.tabs button.on svg{stroke:var(--gold)}
 .les .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:600;font-size:14px;border:1px solid var(--gold-soft);color:var(--ink-soft)}
 .les.done .n{background:var(--gold);color:#fff;border-color:var(--gold)}
 .les b{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.1}
-.lbody{margin-top:12px;font-family:var(--serif);font-size:20px;line-height:1.6;padding:16px 18px;border-radius:22px;background:rgba(255,253,248,.88);border:1px solid var(--line)}
+.lbody{margin-top:12px;font-family:var(--read);font-size:17px;line-height:1.7;padding:16px 18px;border-radius:22px;background:rgba(255,253,248,.88);border:1px solid var(--line)}
 .lbody p+p{margin-top:12px}
 .acts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .acts button{padding:15px;border-radius:16px;font-size:15px;font-weight:500;border:1px solid var(--line);background:rgba(255,253,248,.92)}
@@ -215,13 +216,41 @@ body.chatting nav.tabs{display:none}
 .modes::-webkit-scrollbar{display:none}
 .modes button{flex:none;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-soft);background:rgba(255,253,248,.85);border:1px solid var(--line);transition:.25s var(--ease)}
 .modes button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctabs{display:flex;gap:4px;margin:2px 16px 6px;padding:4px;border-radius:14px;background:rgba(255,253,248,.75);border:1px solid var(--line)}
+.ctabs button{flex:1;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:500;color:var(--ink-soft);transition:.25s var(--ease)}
+.ctabs button.on{background:var(--ink);color:#fff}
+.ctabs button span{display:inline-block;min-width:18px;margin-left:4px;padding:1px 6px;border-radius:999px;font-size:11px;background:rgba(184,146,58,.18);color:var(--gold)}
+.ctabs button.on span{background:rgba(255,255,255,.18);color:#fff}
+#view-chat.hist .modes,#view-chat.hist .msgs,#view-chat.hist .cin{display:none}
+#view-chat:not(.hist) .hlist{display:none}
+.hlist{flex:1;overflow-y:auto;padding:4px 16px calc(20px + env(safe-area-inset-bottom));scrollbar-width:none}
+.hlist::-webkit-scrollbar{display:none}
+.hlist .search{width:100%;margin:2px 0 6px}
+.hnew{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;background:var(--gold);color:#fff;font-size:14px;font-weight:600;margin:4px 0 8px}
+.hday{margin:16px 2px 6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.hrow{display:flex;align-items:stretch;gap:6px;margin-bottom:8px}
+.hit{flex:1;min-width:0;text-align:left;padding:11px 14px;border-radius:16px;background:rgba(255,253,248,.9);border:1px solid var(--line);transition:transform .2s var(--ease),border-color .2s}
+.hit:active{transform:scale(.985)}
+.hit.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold-soft) inset}
+.hit b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hit small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-family:var(--read);font-size:13px;line-height:1.45;color:var(--ink-soft)}
+.hit i{display:block;margin-top:5px;font-style:normal;font-size:11px;color:var(--ink-soft);opacity:.85}
+.hdel{flex:none;width:44px;border-radius:14px;background:rgba(255,253,248,.7);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-soft)}
+.hdel svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hempty{text-align:center;color:var(--ink-soft);font-size:14px;line-height:1.5;padding:40px 20px}
+.sdate{align-self:center;font-size:11px;color:var(--ink-soft);padding:2px 10px;border-radius:999px;background:rgba(255,253,248,.7);border:1px solid var(--line)}
+.histlink{display:block;margin:10px auto 0;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink);background:rgba(255,253,248,.85);border:1px solid var(--line)}
 .msgs{flex:1;overflow-y:auto;padding:6px 16px 14px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
 .msgs::-webkit-scrollbar{display:none}
 .bub{max-width:88%;padding:12px 15px;border-radius:20px;font-size:15px;line-height:1.55;animation:rise .4s var(--ease) both;overflow-wrap:anywhere}
 .bub p+p{margin-top:9px}
 .bub.u{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
-.bub.a{align-self:flex-start;background:rgba(255,253,248,.92);border:1px solid var(--line);border-bottom-left-radius:6px}
-.vc{margin:10px 0 2px;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(231,211,161,.28);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:17px;line-height:1.45}
+.bub.a{align-self:flex-start;background:rgba(255,253,248,.92);border:1px solid var(--line);border-bottom-left-radius:6px;font-family:var(--read);font-size:15.5px;line-height:1.65}
+.bub.a b{font-weight:600}
+.bub .rf{color:var(--gold);font-family:var(--sans);font-size:.8em;font-weight:600;white-space:nowrap}
+.vc{margin:10px 0 2px;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(231,211,161,.28);border-radius:0 12px 12px 0;font-family:var(--read);font-size:15px;line-height:1.6}
+.vc .vsw{margin-left:8px;padding:5px 11px;border-radius:999px;border:1px solid var(--gold-soft);background:rgba(255,253,248,.8);font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.04em;color:var(--ink-soft);vertical-align:1px}
+.vc sup{font-family:var(--sans);font-size:.62em;font-weight:600;color:var(--gold);margin-right:3px}
 .vc cite{display:block;margin-top:4px;font-family:var(--sans);font-size:11px;font-style:normal;letter-spacing:.08em;color:var(--gold);font-weight:600}
 .vc.bad{border-left-color:#c9b9a0;font-family:var(--sans);font-size:12px;color:var(--ink-soft)}
 .hint{margin:auto;text-align:center;max-width:290px;color:var(--ink-soft);font-size:14px;line-height:1.5}
@@ -299,6 +328,7 @@ body.chatting nav.tabs{display:none}
         <section>
           <h2 id="chatTitle"></h2>
           <div class="chatrow" id="cats"></div>
+          <button class="histlink" id="histLink" type="button"></button>
         </section>
 
         <section>
@@ -323,8 +353,10 @@ body.chatting nav.tabs{display:none}
     <!-- Chat -->
     <section class="view" id="view-chat">
       <header class="chead"><button class="cb" id="chatBack" aria-label="Tilbake">‹</button><div class="ct"><b id="chTitle"></b><small id="chSub"></small></div><button class="cb sm" id="chNew"></button></header>
+      <div class="ctabs" id="ctabs"><button type="button" data-t="chat" id="ctChat"></button><button type="button" data-t="hist" id="ctHist"></button></div>
       <div class="modes" id="modes"></div>
       <div class="msgs" id="msgs"></div>
+      <div class="hlist" id="hlist"></div>
       <form class="cin" id="chatForm"><textarea id="chIn" rows="1" maxlength="1200"></textarea><button type="submit" id="chSend" aria-label="Send">↑</button></form>
     </section>
     <div class="selbar" id="selbar"><button id="selCopy"></button><button class="g" id="selShare"></button></div>
@@ -342,6 +374,7 @@ body.chatting nav.tabs{display:none}
 <script src="guides.js?v=20261203a"></script>
 <script src="guides-long.js?v=20261203a"></script>
 <script src="verses.js?v=20261203a"></script>
+<script src="refs.js?v=20261213a"></script>
 <script>
 /* ---------- Tekster (norsk/engelsk) ---------- */
 const T={
@@ -405,17 +438,18 @@ const R={
      chapter:"Kapittel",chapters:"kapitler",back:"‹ Alle bøker",prev:"‹ Forrige",next:"Neste ›",copy:"Kopier",share:"Del",copied:"Vers kopiert",
      none:"Ingen bøker funnet",fail:"Kunne ikke laste teksten. Sjekk nettet og prøv igjen.",loading:"Laster …",deu:"Deuterokanonisk bok",
      src:"Les også Legacy Standard Bible (LSB):",psalm:"Merk: Salmene er nummerert etter Vulgata (Douay), så tallene kan avvike litt fra protestantiske bibler.",psalmWeb:"Merk: i denne oversettelsen er Salmene nummerert etter hebraisk tekst, så tallene avviker litt fra Vulgata.",
-     trl:"Oversettelse",nbnote:"Det nye testamente er En Levende Bok. Det gamle testamente er AI-oversatt fra engelsk og kan avvike. Velg Douay-Rheims for originalen.",fallback:"Kunne ikke oversette akkurat nå, viser engelsk tekst.",transl:"Oversetter til norsk …",tapv:"Trykk på et vers for å kopiere eller dele"},
+     trl:"Oversettelse",nbnote:"Det nye testamente er En Levende Bok. Det gamle testamente er AI-oversatt fra BSB og kan avvike. Velg BSB for den engelske originalen.",fbk:n=>n+" har ikke denne boken (eller hele Ester/Daniel), så den vises fra World English Bible, katolsk utgave.",fallback:"Kunne ikke oversette akkurat nå, viser engelsk tekst.",transl:"Oversetter til norsk …",tapv:"Trykk på et vers for å kopiere eller dele"},
  en:{title:"Read",lead:"The Bible with all 73 books",ot:"Old",nt:"New",search:"Search for a book …",resume:"Continue reading",
      chapter:"Chapter",chapters:"chapters",back:"‹ All books",prev:"‹ Previous",next:"Next ›",copy:"Copy",share:"Share",copied:"Verse copied",
      none:"No books found",fail:"Could not load the text. Check your connection and try again.",loading:"Loading …",deu:"Deuterocanonical book",
      src:"Read the Legacy Standard Bible (LSB) too:",psalm:"Note: the Psalms follow Vulgate (Douay) numbering, so numbers can differ slightly from Protestant Bibles.",psalmWeb:"Note: in this translation the Psalms follow the Hebrew numbering, so numbers differ slightly from the Vulgate.",
-     trl:"Translation",nbnote:"Free Norwegian text exists only for the New Testament.",fallback:"Could not translate right now, showing English text.",transl:"Translating …",tapv:"Tap a verse to copy or share"}
+     trl:"Translation",nbnote:"Free Norwegian text exists only for the New Testament.",fbk:n=>n+" does not include this book (or the full Esther/Daniel), so it is shown from the World English Bible, Catholic edition.",fallback:"Could not translate right now, showing English text.",transl:"Translating …",tapv:"Tap a verse to copy or share"}
 };
 const DEU_BOOKS=new Set([17,18,25,26,30,45,46]); // Tobit, Judit, Visdom, Sirak, Baruk, 1-2 Makkabeer
 let BIDX=null, BCACHE={}, rs={mode:'books',nt:0,q:'',book:0,ch:0}, sel=new Set();
 const rsaved=()=>{try{return JSON.parse(store.get('cf_read','null'))}catch(e){return null}};
 const rsize=()=>+store.get('cf_rsize','20');
+const rpx=()=>Math.round(rsize()*0.86)+'px';   // Literata ser større ut enn Cormorant ved samme tall
 const bname=b=>lang==='no'?b.no:b.en.replace(/^III /,'3 ').replace(/^II /,'2 ').replace(/^I /,'1 ').replace('Revelation of John','Revelation').replace('Song of Solomon','Song of Songs');
 const bookById=id=>BIDX&&BIDX.find(b=>b.id===id);
 /* Dagens vers: nytt hver dag, hentet fra Bibelen i appen (Douay-Rheims) */
@@ -433,12 +467,14 @@ async function loadDayVerse(){
   }catch(e){}
 }
 fetch('bible/index.json').then(r=>r.json()).then(j=>{BIDX=j;renderRead();loadDayVerse();if(typeof renderListen==='function')renderListen()}).catch(()=>{});
-const TRS={drc:{dir:'bible'},web:{dir:'bible-web'},nb:{dir:'bible-nb'}};
-const TRN={no:{drc:"Douay-Rheims (Challoner), fri engelsk tekst",web:"World English Bible, katolsk utgave, fri moderne engelsk tekst",nb:"En Levende Bok (Biblica Open, CC BY-SA), en norsk tankeoversettelse, ikke ordrett",ai:"AI-oversatt fra Douay-Rheims til norsk. Kan avvike fra godkjente norske bibler. Velg Douay-Rheims for den engelske originalen."},
- en:{drc:"Douay-Rheims (Challoner), public-domain English",web:"World English Bible, Catholic edition, public-domain modern English",nb:"En Levende Bok (Biblica Open, CC BY-SA), a Norwegian thought-for-thought translation",ai:""}};
-const TRS_SHORT={drc:'Douay-Rheims',web:'WEB',nb:'Levende Bok',ai:'AI-norsk'};
-const rtrPref=()=>store.get('cf_rtr_'+lang,lang==='no'?'nb':'drc');
-const effTr=(tr,id)=>(tr==='nb'&&id<47)?'drc':tr;   // Det gamle testamente finnes ikke gratis på norsk
+const TRS={drc:{dir:'bible'},web:{dir:'bible-web'},nb:{dir:'bible-nb'},bsb:{dir:'bible-bsb'},kjv:{dir:'bible-kjv'}};
+const TRN={no:{bsb:"Berean Standard Bible (BSB), moderne og ordrett engelsk oversettelse fra grunnteksten (fri, public domain siden 2023)",kjv:"King James Version med de deuterokanoniske bøkene (1611), fri tekst",drc:"Douay-Rheims (Challoner), fri engelsk tekst",web:"World English Bible, katolsk utgave, fri moderne engelsk tekst",nb:"En Levende Bok (Biblica Open, CC BY-SA), en norsk tankeoversettelse, ikke ordrett",ai:"AI-oversatt fra Berean Standard Bible (BSB) til norsk. Kan avvike fra godkjente norske bibler. Velg BSB for den engelske originalen."},
+ en:{bsb:"Berean Standard Bible (BSB), a modern, accurate translation from the original languages (public domain since 2023)",kjv:"King James Version with the deuterocanonical books (1611), public domain",drc:"Douay-Rheims (Challoner), public-domain English",web:"World English Bible, Catholic edition, public-domain modern English",nb:"En Levende Bok (Biblica Open, CC BY-SA), a Norwegian thought-for-thought translation",ai:""}};
+const TRS_SHORT={bsb:'BSB',kjv:'KJV',drc:'Douay-Rheims',web:'WEB',nb:'Levende Bok',ai:'AI-norsk'};
+if(store.get('cf_trmig','')!=='1'){store.set('cf_rtr_en','bsb');store.set('cf_trmig','1')}   // 2026-12-13: BSB blir standard på engelsk
+const rtrPref=()=>{const p=store.get('cf_rtr_'+lang,lang==='no'?'nb':'bsb');return TRS[p]?p:(lang==='no'?'nb':'bsb')};
+/* Hva som faktisk lastes: norsk GT finnes ikke gratis (AI-oversettes fra BSB). BSB mangler de deuterokanoniske bøkene og den lange Ester/Daniel, KJV mangler lang Ester/Daniel: da brukes WEB (katolsk utgave). */
+const effTr=(tr,id)=>{ if(tr==='nb'&&id<47)tr='bsb'; if(tr==='bsb'&&(DEU_BOOKS.has(id)||id===19||id===32))tr='web'; if(tr==='kjv'&&(id===19||id===32))tr='web'; return tr };
 async function loadBookT(tr,id){
   tr=effTr(tr,id); const k=tr+id; if(BCACHE[k])return {data:BCACHE[k],tr};
   const r=await fetch(TRS[tr].dir+'/'+id+'.json'); if(!r.ok)throw new Error('x');
@@ -493,7 +529,7 @@ function renderRead(){
     const sv=rsaved(), sb=sv&&bookById(sv.book);
     if(sb&&!rs.q){const r=mk('button','resume'); r.appendChild(mk('small','',t.resume)); r.appendChild(mk('b','',bname(sb)+' '+sv.ch)); r.onclick=()=>openChapter(sv.book,sv.ch); wrap.appendChild(r)}
     const chips=mk('div','chips'); chips.style.margin='0 0 10px';
-    (lang==='no'?['nb','drc','web']:['drc','web','nb']).forEach(k=>{const b=mk('button',pref===k?'on':'',TRS_SHORT[k]+(k==='nb'?' (NT)':'')); b.type='button'; b.onclick=()=>{store.set('cf_rtr_'+lang,k);renderRead()}; chips.appendChild(b)});
+    (lang==='no'?['nb','bsb','kjv','web','drc']:['bsb','kjv','web','drc','nb']).forEach(k=>{const b=mk('button',pref===k?'on':'',TRS_SHORT[k]+(k==='nb'?' (NT)':'')); b.type='button'; b.onclick=()=>{store.set('cf_rtr_'+lang,k);renderRead()}; chips.appendChild(b)});
     wrap.appendChild(chips);
     if(pref==='nb')wrap.appendChild(mk('div','src',t.nbnote));
     const seg=mk('div','seg'); seg.style.marginTop='10px';
@@ -524,9 +560,9 @@ function renderRead(){
     const b=bookById(rs.book); const back=mk('button','back',t.back); back.onclick=()=>{rs.mode='chapters';renderRead();$('#view-read').scrollTop=0}; wrap.appendChild(back);
     const h1=mk('h1','',bname(b)+' '+rs.ch); wrap.appendChild(h1);
     const tools=mk('div','rtools'); tools.appendChild(mk('div','lead',t.tapv));
-    const sz=mk('div','sz'); [['A−',-2],['A+',2]].forEach(([l,d])=>{const x=mk('button','',l);x.onclick=()=>{store.set('cf_rsize',String(Math.min(30,Math.max(15,rsize()+d))));const tx=$('.text');if(tx)tx.style.fontSize=rsize()+'px'};sz.appendChild(x)});
+    const sz=mk('div','sz'); [['A−',-2],['A+',2]].forEach(([l,d])=>{const x=mk('button','',l);x.onclick=()=>{store.set('cf_rsize',String(Math.min(30,Math.max(15,rsize()+d))));const tx=$('.text');if(tx)tx.style.fontSize=rpx()};sz.appendChild(x)});
     tools.appendChild(sz); wrap.appendChild(tools);
-    const box=mk('div','text'); box.style.fontSize=rsize()+'px'; wrap.appendChild(box);
+    const box=mk('div','text'); box.style.fontSize=rpx(); wrap.appendChild(box);
     box.appendChild(mk('div','lead',t.loading));
     const nav=mk('div','chnav'); const pv=mk('button','',t.prev), nx=mk('button','',t.next); pv.disabled=true; nx.disabled=true;
     pv.onclick=()=>stepChapter(-1); nx.onclick=()=>stepChapter(1); nav.appendChild(pv); nav.appendChild(nx); wrap.appendChild(nav);
@@ -546,7 +582,8 @@ function renderRead(){
       box.onclick=e=>{const v=e.target.closest('.v'); if(!v)return; const n=+v.dataset.n; sel.has(n)?sel.delete(n):sel.add(n); v.classList.toggle('sel',sel.has(n)); $('#selbar').classList.toggle('show',sel.size>0)};
       pv.disabled=(b.id===1&&rs.ch===1); nx.disabled=(b.id===73&&rs.ch>=data.length);
       if(failed)foot.appendChild(mk('div','src',t.fallback));
-      if(b.id===21)foot.appendChild(mk('div','src',shownTr==='web'?t.psalmWeb:t.psalm));
+      if(tr!==effTr(pref,0)&&tr==='web'&&(pref==='bsb'||pref==='kjv'||pref==='nb'))foot.appendChild(mk('div','src',t.fbk(TRS_SHORT[pref==='nb'?'bsb':pref])));
+      if(b.id===21)foot.appendChild(mk('div','src',tr==='drc'?t.psalm:t.psalmWeb));
       const src=mk('div','src',(TRN[lang][shownTr]||TRN[lang][tr])+'. '+t.src+' '); const a=mk('a','','lsbible.org'); a.href='https://read.lsbible.org/'; a.target='_blank'; a.rel='noopener'; src.appendChild(a); foot.appendChild(src);
     }).catch(()=>{box.innerHTML='';box.appendChild(mk('div','lead',t.fail))});
   }
@@ -589,76 +626,211 @@ const ABBR="1Mos 2Mos 3Mos 4Mos 5Mos Jos Dom Rut 1Sam 2Sam 1Kong 2Kong 1Krøn 2K
 const norm=s=>s.toLowerCase().replace(/[\s.]/g,'');
 function findBook(name){
   const n=norm(name); let i=ABBR.findIndex(a=>norm(a)===n); if(i>=0)return i+1;
-  const b=BIDX&&BIDX.find(b=>norm(b.no)===n||norm(b.en)===n||norm(bname(b))===n); return b?b.id:0;
+  const b=BIDX&&BIDX.find(b=>norm(b.no)===n||norm(b.en)===n||norm(bname(b))===n); return b?b.id:(window.CFREF?CFREF.findBookId(name):0);
 }
-let chat={mode:'explain',msgs:[],busy:false,_l:null};
-const chatLoad=l=>{try{const s=JSON.parse(store.get('cf_chat_'+l,'null')); return s&&Array.isArray(s.msgs)?s.msgs.slice(-20):[]}catch(e){return []}};
+/* ---------- CHAT med lagrede samtaler (historikk), synket mellom telefon og PC ----------
+   Samtaler lagres i IndexedDB (cf_kv, nøkkel 'chats2') og på serveren (KV chats1|<nøkkel>). Ingen samtale slettes uten at William trykker slett. */
+const CHAT_KEY=location.hostname==='localhost'?'localchat01':'wm7k2q9xhv';   // lokal testing rører ikke Willys ekte samtaler
+const CHX={
+ no:{tchat:"Samtale",thist:"Historikk",hsearch:"Søk i samtaler …",hnew:"+ Ny samtale",hempty:"Ingen lagrede samtaler ennå. Når du chatter, havner samtalene her, så du kan lese dem igjen og fortsette senere.",hnone:"Ingen samtaler passer søket.",
+     today:"I dag",yday:"I går",msgs:n=>n+(n===1?" melding":" meldinger"),delq:"Slette denne samtalen for godt?",deleted:"Samtalen er slettet",started:"Startet",link:n=>"Tidligere samtaler ("+n+") ›",untitled:"Samtale",cont:"Fortsett samtalen"},
+ en:{tchat:"Chat",thist:"History",hsearch:"Search chats …",hnew:"+ New chat",hempty:"No saved chats yet. When you chat, your conversations land here so you can read them again and continue later.",hnone:"No chats match your search.",
+     today:"Today",yday:"Yesterday",msgs:n=>n+(n===1?" message":" messages"),delq:"Delete this chat for good?",deleted:"Chat deleted",started:"Started",link:n=>"Previous chats ("+n+") ›",untitled:"Chat",cont:"Continue the chat"}
+};
+const chatNewId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let chats=[], chatDel=[], chatReady=false;
+let chat={mode:'explain',cur:store.get('cf_chatcur','')||null,busy:false,tab:'chat',q:''};
 try{const m=store.get('cf_chatmode','explain'); if(['explain','apologetics','study'].includes(m))chat.mode=m}catch(e){}
-const saveChat=()=>{store.set('cf_chat_'+(chat._l||lang),JSON.stringify({msgs:chat.msgs.slice(-20)}));store.set('cf_chatmode',chat.mode)};
-function chatSync(){ if(chat._l===lang)return; if(chat._l)saveChat(); chat._l=lang; chat.msgs=chatLoad(lang) }
-chatSync();
-async function verseCard(ref){
-  const m=ref.match(/^\s*([1-3]?\s?[A-Za-zÆØÅæøå.]+(?:\s[A-Za-zÆØÅæøå.]+)?)\s+(\d+)(?::(\d+)(?:\s?[-–]\s?(\d+))?)?\s*$/);
-  const card=mk('div','vc'); const t=CH[lang];
-  if(!m){card.classList.add('bad');card.textContent=t.nover;return card}
-  const id=findBook(m[1]); if(!id){card.classList.add('bad');card.textContent=ref+' '+t.nover;return card}
+const titleOf=msgs=>{const u=(msgs||[]).find(m=>m.role==='user'); return u?u.content.replace(/\s+/g,' ').trim().slice(0,80):''};
+const curS=()=>chat.cur?chats.find(c=>c.id===chat.cur)||null:null;
+async function chatsSave(){ try{ await KV.set('chats2',{s:chats,del:chatDel}) }catch(e){} }
+async function chatsInit(){
   try{
-    const ch=+m[2], v1=m[3]?+m[3]:1;
-    const L0=await loadBookL(id); const n0=(L0.data[ch-1]||[]).length;
-    const v2=m[4]?Math.min(+m[4],v1+11):(m[3]?v1:Math.min(n0,6));
-    if(!n0||v1<1||v1>n0){card.classList.add('bad');card.textContent=ref+' '+t.nover;return card}
-    const end=Math.min(v2,n0); const P=await passage(id,ch,v1,end);
-    if(!P.vs.length){card.classList.add('bad');card.textContent=ref+' '+t.nover;return card}
-    card.appendChild(document.createTextNode(P.vs.map((x,i)=>(P.vs.length>1?(v1+i)+' ':'')+x).join(' ')));
-    const b=bookById(id); card.appendChild(mk('cite','',bname(b)+' '+ch+':'+v1+(end>v1?'–'+end:'')+' · '+TRS_SHORT[P.tr]));
-  }catch(e){card.classList.add('bad');card.textContent=ref+' '+t.nover}
-  return card;
+    const j=await KV.get('chats2');
+    if(j&&Array.isArray(j.s)){chats=j.s;chatDel=Array.isArray(j.del)?j.del:[]}
+    else{ // flytt over de gamle samtalene (én per språk) fra før historikken fantes
+      const now=Date.now();
+      ['no','en'].forEach((l,i)=>{try{const o=JSON.parse(store.get('cf_chat_'+l,'null')); if(o&&Array.isArray(o.msgs)&&o.msgs.length){
+        const msgs=o.msgs.filter(m=>m&&typeof m.content==='string').map(m=>({role:m.role,content:m.content}));
+        chats.push({id:chatNewId(),c:now-60000-i,u:now-60000-i,l,m:chat.mode,t:titleOf(msgs),vul:1,msgs,dirty:1})}}catch(e){}});
+      await chatsSave();
+    }
+  }catch(e){}
+  if(chat.cur&&!curS())chat.cur=null;
+  chatReady=true; chatRefresh(); chatSyncNow();
+}
+function chatRefresh(){ if($('#view-chat').classList.contains('active')){chatChrome(); chat.tab==='hist'?drawHist():drawChat()} histLinkText() }
+function histLinkText(){const b=$('#histLink'); if(!b)return; const n=chats.filter(c=>c.msgs&&c.msgs.length).length; b.style.display=n?'':'none'; b.textContent=CHX[lang].link(n)}
+let chatSyncing=false, chatSyncAgain=false;
+async function chatSyncNow(){
+  if(!chatReady)return; if(chatSyncing){chatSyncAgain=true;return} chatSyncing=true;
+  try{
+    const have={}; chats.forEach(c=>{have[c.id]=c.u});
+    const up=chats.filter(c=>c.dirty&&c.msgs.length).map(c=>{const {dirty,...x}=c;return x});
+    const dels=chatDel.filter(d=>d.dirty).map(d=>({id:d.id,u:d.u}));
+    const r=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chats:CHAT_KEY,up,del:dels,have})});
+    if(r.ok){
+      const j=await r.json(); const sent=new Map(up.map(c=>[c.id,c.u])); let ch=false;
+      chats.forEach(c=>{if(c.dirty&&sent.get(c.id)===c.u)delete c.dirty});
+      chatDel.forEach(d=>{if(dels.some(x=>x.id===d.id))delete d.dirty});
+      for(const d of (j.del||[])){ const i=chats.findIndex(c=>c.id===d.id&&!c.dirty&&c.u<=d.u); if(i>=0){chats.splice(i,1);ch=true;if(chat.cur===d.id)chat.cur=null} if(!chatDel.some(x=>x.id===d.id))chatDel.push({id:d.id,u:d.u}) }
+      for(const x of (j.s||[])){ const ex=chats.find(c=>c.id===x.id); if(!ex){chats.push(x);ch=true} else if(!ex.dirty&&ex.u<x.u){Object.assign(ex,x);ch=true} }
+      chatDel=chatDel.slice(-1000); await chatsSave();
+      if(ch&&!chat.busy)chatRefresh(); else histLinkText();
+    }
+  }catch(e){}
+  chatSyncing=false; if(chatSyncAgain){chatSyncAgain=false;chatSyncNow()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chatSyncNow()});
+function chatSync(){}   // (gammel språkbytte-logikk; samtalene er nå felles for begge språk)
+function newSession(){const now=Date.now(); const s={id:chatNewId(),c:now,u:now,l:lang,m:chat.mode,t:'',msgs:[],dirty:1}; chats.push(s); chat.cur=s.id; store.set('cf_chatcur',s.id); return s}
+function addMsg(role,content){ const s=curS()||newSession(); s.msgs.push({role,content,ts:Date.now()}); s.u=Date.now(); if(!s.t)s.t=titleOf(s.msgs); s.dirty=1; chatsSave(); return s }
+const saveChat=()=>{store.set('cf_chatmode',chat.mode); const s=curS(); if(s&&s.m!==chat.mode){s.m=chat.mode;s.u=Date.now();s.dirty=1;chatsSave()}};
+
+/* versene i chatten: standard nummerering. Engelsk = valgt moderne oversettelse (BSB/KJV/WEB), norsk = Levende Bok (NT) / AI-norsk fra BSB (GT) */
+const chatTr=()=>{const p=store.get('cf_rtr_en','bsb'); return ['bsb','kjv','web'].includes(p)?p:'bsb'};
+async function chatPassage(id,ch,ranges,no){
+  const want=(no&&id>=47)?'nb':chatTr();
+  const order=[...new Set([want,'bsb','web','kjv','nb','drc'])];
+  for(const tr of order){
+    if(tr==='nb'&&id<47)continue;
+    let D; try{D=await loadBookT(tr,id)}catch(e){continue}
+    if(D.tr==='drc'&&id===21&&tr!=='drc')continue;   // Douay har annen salme-nummerering
+    const C=D.data[ch-1]; if(!C||!C.length)continue;
+    const rr=ranges.length?ranges:[[1,Math.min(C.length,6)]];
+    if(rr.some(([a])=>a>C.length||!C[a-1]))continue;
+    let n=0; const items=[];
+    for(const [a,b0] of rr){ const b=Math.min(b0,C.length); for(let v=a;v<=b&&n<12;v++,n++){ if(C[v-1])items.push([v,C[v-1]]) } }
+    if(!items.length)continue;
+    if(no&&id<47){ const t=await aiNo(items.map(x=>x[1])); if(t)return {items:items.map((x,i)=>[x[0],t[i]]),tr:'ai',rr} }
+    return {items,tr:D.tr,rr};
+  }
+  return null;
+}
+const prettyRef=(id,ch,rr)=>{const b=bookById(id); return (b?bname(b):CFREF.ABBR[id-1])+' '+ch+(rr&&rr.length?':'+rr.map(([a,b])=>b>a?a+'–'+b:String(a)).join(', '):'')};
+const NOC={};
+async function verseCard(ref,vul){
+  try{
+    const rs=CFREF.parseRef(ref).map(CFREF.fixRef).filter(Boolean); if(!rs.length)return null;
+    const frag=document.createDocumentFragment();
+    for(const r of rs){
+      const card=mk('div','vc');
+      if(vul&&r.id===21){ // gamle samtaler brukte Douay/Vulgata-nummerering for Salmene
+        const v1=r.vs.length?r.vs[0][0]:1, v2=r.vs.length?r.vs[r.vs.length-1][1]:6; const P=await passage(21,r.ch,v1,Math.min(v2,v1+11)); if(!P.vs.length)continue;
+        P.vs.forEach((x,i)=>{ if(P.vs.length>1)card.appendChild(mk('sup','',String(v1+i))); card.appendChild(document.createTextNode(x+' ')) });
+        card.appendChild(mk('cite','',prettyRef(21,r.ch,[[v1,v1+P.vs.length-1]])+' · '+TRS_SHORT[P.tr])); frag.appendChild(card); continue;
+      }
+      // Nøyaktig engelsk oversettelse først (BSB/KJV/WEB). På norsk kan kortet byttes til norsk tekst med ett trykk.
+      const P=await chatPassage(r.id,r.ch,r.vs,false); if(!P)continue;
+      const lastV=P.items[P.items.length-1][0]; const shown=r.vs.length?r.vs.filter(([a])=>a<=lastV).map(([a,b])=>[a,Math.min(b,lastV)]):[[P.items[0][0],lastV]];
+      const body=mk('div'); card.appendChild(body); const cite=mk('cite'); card.appendChild(cite);
+      const paint=(Q,isNo)=>{ body.innerHTML=''; Q.items.forEach(([v,x])=>{ if(Q.items.length>1)body.appendChild(mk('sup','',String(v))); body.appendChild(document.createTextNode(x+' ')) });
+        cite.textContent=prettyRef(r.id,r.ch,shown)+' · '+TRS_SHORT[Q.tr];
+        if(lang==='no'){ const sw=mk('button','vsw',isNo?'English':'Norsk'); sw.type='button'; sw.onclick=async()=>{ if(isNo)return paint(P,false); sw.textContent='…'; const N=NOC[key]||(NOC[key]=await chatPassage(r.id,r.ch,r.vs,true)); if(N)paint(N,true); else sw.textContent='Norsk' }; cite.appendChild(sw) } };
+      const key=r.id+'|'+r.ch+'|'+JSON.stringify(r.vs); paint(P,false);
+      frag.appendChild(card);
+    }
+    return frag.childNodes.length?frag:null;
+  }catch(e){return null}
 }
 function inline(p,txt){ // **fet** og vanlig tekst
-  txt.split(/(\*\*[^*]+\*\*)/).forEach(s=>{ if(/^\*\*[^*]+\*\*$/.test(s)){p.appendChild(mk('b','',s.slice(2,-2)))} else if(s) p.appendChild(document.createTextNode(s)) });
+  txt.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/).forEach(s=>{ if(/^\*\*[^*]+\*\*$/.test(s)){p.appendChild(mk('b','',s.slice(2,-2)))} else if(/^\*[^*\s][^*]*\*$/.test(s)){p.appendChild(mk('i','',s.slice(1,-1)))} else if(s) p.appendChild(document.createTextNode(s.replace(/^#{1,4}\s+/gm,''))) });
 }
-async function fillAssistant(el,text){
-  el.innerHTML=''; const paras=text.trim().split(/\n{2,}|\n(?=[-•]\s)/);
+const refLabel=inner=>{try{const rs=CFREF.parseRef(inner).map(CFREF.fixRef).filter(Boolean); return rs.length?rs.map(r=>prettyRef(r.id,r.ch,r.vs)).join('; '):inner}catch(e){return inner}};
+async function fillAssistant(el,text,vul){
+  el.innerHTML=''; const paras=text.trim().split(/\n{2,}|\n(?=[-•*]\s|\d+\.\s)/);
   for(const para of paras){
     const parts=para.split(/\[\[([^\]]+)\]\]/); const refs=[]; const p=mk('p');
-    parts.forEach((s,i)=>{ if(i%2){refs.push(s); p.appendChild(mk('span','',' ('+s+')'))} else inline(p,s) });
+    parts.forEach((s,i)=>{ if(i%2){refs.push(s); p.appendChild(mk('span','rf',' ('+refLabel(s)+')'))} else inline(p,s.replace(/^[-*]\s+/,'• ')) });
     if(p.textContent.trim())el.appendChild(p);
-    for(const r of refs) el.appendChild(await verseCard(r));
+    for(const r of refs){const c=await verseCard(r,vul); if(c)el.appendChild(c)}
   }
 }
+const fmtDay=ts=>{const d=new Date(ts), t=CHX[lang]; const a=new Date(); a.setHours(0,0,0,0); const diff=Math.round((a-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  if(diff===0)return t.today; if(diff===1)return t.yday;
+  return d.toLocaleDateString(lang==='no'?'nb-NO':'en-GB',{weekday:'long',day:'numeric',month:'long',year:d.getFullYear()!==a.getFullYear()?'numeric':undefined})};
+const fmtTime=ts=>new Date(ts).toLocaleTimeString(lang==='no'?'nb-NO':'en-GB',{hour:'2-digit',minute:'2-digit'});
+let drawN=0;
 async function drawChat(){
-  const box=$('#msgs'); box.innerHTML=''; const t=CH[lang];
-  if(!chat.msgs.length){const h=mk('div','hint'); h.appendChild(mk('b','',t.hint)); h.appendChild(document.createTextNode(t.hintx)); box.appendChild(h)}
-  for(const m of chat.msgs){const e=mk('div','bub '+(m.role==='user'?'u':'a')); box.appendChild(e); if(m.role==='user')e.textContent=m.content; else await fillAssistant(e,m.content)}
+  const my=++drawN; const box=$('#msgs'); box.innerHTML=''; const t=CH[lang]; const s=curS(); const msgs=s?s.msgs:[];
+  if(!msgs.length){const h=mk('div','hint'); h.appendChild(mk('b','',t.hint)); h.appendChild(document.createTextNode(t.hintx)); box.appendChild(h)}
+  else box.appendChild(mk('div','sdate',CHX[lang].started+' '+fmtDay(s.c).toLowerCase()+' · '+fmtTime(s.c)));
+  for(const m of msgs){const e=mk('div','bub '+(m.role==='user'?'u':'a')); box.appendChild(e); if(m.role==='user')e.textContent=m.content; else await fillAssistant(e,m.content,s&&s.vul); if(my!==drawN)return}
   box.appendChild(mk('div','disc',t.disc)); box.scrollTop=box.scrollHeight;
 }
+const preview=s=>{const m=[...s.msgs].reverse().find(m=>m.role==='assistant')||s.msgs[s.msgs.length-1]; return m?m.content.replace(/\[\[([^\]]+)\]\]/g,(x,r)=>'('+refLabel(r)+')').replace(/\*+|#{1,4}\s/g,'').replace(/\s+/g,' ').trim().slice(0,160):''};
+const TRASH='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>';
+function drawHist(){
+  const box=$('#hlist'), t=CHX[lang]; const keep=document.activeElement&&document.activeElement.id==='hq';
+  box.innerHTML='';
+  const nb=mk('button','hnew',t.hnew); nb.type='button'; nb.onclick=()=>{startNewChat()}; box.appendChild(nb);
+  const list=chats.filter(c=>c.msgs&&c.msgs.length).sort((a,b)=>b.u-a.u);
+  if(list.length>3){const q=mk('input','search'); q.id='hq'; q.type='search'; q.placeholder=t.hsearch; q.value=chat.q; q.autocomplete='off'; q.oninput=()=>{chat.q=q.value;drawList()}; box.appendChild(q)}
+  const wrap=mk('div'); box.appendChild(wrap);
+  function drawList(){
+    wrap.innerHTML=''; const qq=chat.q.trim().toLowerCase();
+    const L=qq?list.filter(c=>(c.t+' '+c.msgs.map(m=>m.content).join(' ')).toLowerCase().includes(qq)):list;
+    if(!list.length){wrap.appendChild(mk('div','hempty',t.hempty));return} if(!L.length){wrap.appendChild(mk('div','hempty',t.hnone));return}
+    let last='';
+    for(const c of L){
+      const day=fmtDay(c.u); if(day!==last){wrap.appendChild(mk('div','hday',day)); last=day}
+      const row=mk('div','hrow'); const it=mk('button','hit'+(c.id===chat.cur?' cur':'')); it.type='button';
+      it.appendChild(mk('b','',c.t||t.untitled)); const pv=preview(c); if(pv)it.appendChild(mk('small','',pv));
+      it.appendChild(mk('i','',fmtTime(c.u)+' · '+t.msgs(c.msgs.length)+' · '+(CH[lang].modes[c.m]||CH[lang].modes.explain)));
+      it.onclick=()=>openSession(c.id);
+      const del=mk('button','hdel'); del.type='button'; del.innerHTML=TRASH; del.setAttribute('aria-label','Slett');
+      del.onclick=()=>{ if(!confirm(t.delq))return; deleteSession(c.id) };
+      row.appendChild(it); row.appendChild(del); wrap.appendChild(row);
+    }
+  }
+  drawList(); if(keep){const q=$('#hq'); if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+}
+function deleteSession(id){
+  const i=chats.findIndex(c=>c.id===id); if(i<0)return; chats.splice(i,1); chatDel.push({id,u:Date.now(),dirty:1});
+  if(chat.cur===id){chat.cur=null;store.set('cf_chatcur','')} chatsSave(); drawHist(); chatChrome(); histLinkText(); toast(CHX[lang].deleted); chatSyncNow();
+}
+function openSession(id){ const s=chats.find(c=>c.id===id); if(!s)return; chat.cur=id; store.set('cf_chatcur',id); if(s.m&&CH[lang].modes[s.m])chat.mode=s.m; setChatTab('chat') }
+function startNewChat(){ chat.cur=null; store.set('cf_chatcur',''); setChatTab('chat'); if(!isTouch)setTimeout(()=>$('#chIn').focus(),100) }
+function setChatTab(tb){ chat.tab=tb; $('#view-chat').classList.toggle('hist',tb==='hist'); chatChrome(); if(tb==='hist'){drawHist();$('#hlist').scrollTop=0} else drawChat() }
 function chatChrome(){
-  const t=CH[lang]; $('#chTitle').textContent=t.title; $('#chSub').textContent=t.sub; $('#chNew').textContent=t.newc; $('#chIn').placeholder=t.ph;
+  const t=CH[lang], x=CHX[lang]; $('#chTitle').textContent=t.title; $('#chSub').textContent=t.sub; $('#chNew').textContent=t.newc; $('#chIn').placeholder=t.ph;
+  const n=chats.filter(c=>c.msgs&&c.msgs.length).length;
+  $('#ctChat').textContent=x.tchat; $('#ctHist').textContent=x.thist; const sp=mk('span','',String(n)); $('#ctHist').appendChild(sp);
+  $$('#ctabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===chat.tab));
   const md=$('#modes'); md.innerHTML=''; Object.entries(t.modes).forEach(([k,l])=>{const b=mk('button',chat.mode===k?'on':'',l);b.type='button';b.onclick=()=>{chat.mode=k;saveChat();chatChrome()};md.appendChild(b)});
+  histLinkText();
 }
-function openChat(prompt,mode){
-  if(mode){chat.mode=mode;saveChat()}
+$$('#ctabs button').forEach(b=>b.addEventListener('click',()=>{setChatTab(b.dataset.t); if(b.dataset.t==='hist')chatSyncNow()}));
+function openChat(prompt,mode,tab){
+  if(prompt)chat.cur=null;   // et nytt spørsmål fra et kort starter en ny samtale (den gamle ligger i historikken)
+  if(mode){chat.mode=mode;store.set('cf_chatmode',mode)}
   $$('.view').forEach(v=>v.classList.remove('active')); $('#view-chat').classList.add('active'); document.body.classList.add('chatting');
-  chatChrome(); drawChat(); if(prompt)sendChat(prompt); else if(!isTouch)setTimeout(()=>$('#chIn').focus(),100);
+  setChatTab(tab||'chat'); if(prompt)sendChat(prompt); else if(!isTouch&&tab!=='hist')setTimeout(()=>$('#chIn').focus(),100);
 }
-function closeChat(){document.body.classList.remove('chatting');$$('.view').forEach(v=>v.classList.remove('active'));$('#view-home').classList.add('active');$$('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='home'))}
+function closeChat(){document.body.classList.remove('chatting');$$('.view').forEach(v=>v.classList.remove('active'));$('#view-home').classList.add('active');$$('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='home'));histLinkText()}
 async function sendChat(text){
   text=text.trim(); if(!text||chat.busy)return; const t=CH[lang]; chat.busy=true; $('#chSend').disabled=true;
-  chat.msgs.push({role:'user',content:text}); saveChat(); await drawChat();
+  const s=addMsg('user',text); if(!s.l)s.l=lang; if(chat.tab!=='chat')setChatTab('chat'); else await drawChat(); chatChrome();
   const box=$('#msgs'); const wait=mk('div','bub a'); const d=mk('span','dots'); d.innerHTML='<i></i><i></i><i></i>'; wait.appendChild(d); box.insertBefore(wait,box.querySelector('.disc')); box.scrollTop=box.scrollHeight;
-  let reply='';
+  let reply='', ok=false;
   try{
-    const r=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chat.msgs.slice(-12),mode:chat.mode,lang})});
-    if(r.status===429)reply=t.busy; else if(!r.ok)reply=t.fail; else {const j=await r.json(); reply=j.text||t.fail; if(j.text){chat.msgs.push({role:'assistant',content:j.text});saveChat()}}
+    const r=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:s.msgs.slice(-12).map(m=>({role:m.role,content:m.content})),mode:chat.mode,lang})});
+    if(r.status===429)reply=t.busy; else if(!r.ok)reply=t.fail; else {const j=await r.json(); reply=j.text||t.fail; if(j.text){ s.msgs.push({role:'assistant',content:j.text,ts:Date.now()}); s.u=Date.now(); s.dirty=1; await chatsSave(); ok=true }}
   }catch(e){reply=t.fail}
-  if(!chat.msgs.length||chat.msgs[chat.msgs.length-1].role==='user'){wait.remove(); const e=mk('div','bub a',reply); box.insertBefore(e,box.querySelector('.disc'))} else await drawChat();
-  chat.busy=false; $('#chSend').disabled=false; box.scrollTop=box.scrollHeight;
+  chat.busy=false; $('#chSend').disabled=false;
+  if(chat.cur!==s.id||chat.tab!=='chat'){chatChrome();return}   // brukeren har gått til en annen samtale imens
+  if(!ok){wait.remove(); const e=mk('div','bub a',reply); box.insertBefore(e,box.querySelector('.disc'))}
+  else { wait.remove(); const e=mk('div','bub a'); box.insertBefore(e,box.querySelector('.disc')); await fillAssistant(e,reply,s.vul) }
+  box.scrollTop=box.scrollHeight; if(ok)chatSyncNow();
 }
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#chIn');const v=i.value;i.value='';i.style.height='auto';sendChat(v)});
 $('#chIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!isTouch){e.preventDefault();$('#chatForm').requestSubmit()}});
 $('#chIn').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'});
 $('#chatBack').addEventListener('click',closeChat);
-$('#chNew').addEventListener('click',()=>{chat.msgs=[];saveChat();drawChat()});
+$('#chNew').addEventListener('click',startNewChat);
+$('#histLink').addEventListener('click',()=>openChat('',null,'hist'));
+chatsInit();
+
 
 /* ---------- GUIDES ---------- */
 const GT={
