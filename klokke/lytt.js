@@ -71,7 +71,109 @@ ly.innerHTML = `
     <button class="ly-ic" id="lyNext" type="button" aria-label="Neste">${IC.next}</button>
   </div>`;
 const sh = mk('div', 'ly-ui ly-sheet'); sh.innerHTML = '<div class="ly-sheet-in" id="lySheetIn"></div>';
-document.body.append(ly, lyBtn, sh);
+const lyDock = mk('div', 'ly-ui ly-dock'); lyDock.append(ly, lyBtn);
+document.body.append(lyDock, sh);
+/* kategori-raden legges inn mellom tittelen og spolelinja */
+const lyCats = mk('div', 'ly-cats'); lyCats.setAttribute('role', 'tablist'); lyCats.setAttribute('aria-label', 'Velg type historier');
+ly.insertBefore(lyCats, ly.querySelector('.ly-tl'));
+
+/* ---------- Kategorier (Willy 2026-12-20): velg hva slags historier ----------
+   Bare i klokka: Catholic Faith blander som før. Samme historie-id-er, så alt som er hørt og laget før gjelder fortsatt. */
+const LY_CATS = [
+  { id: 'all', name: 'Alt blandet', kind: 'Alt blandet · Bibelen, helgener og kirken' },
+  { id: 'hist', name: 'Kirkehistorie', kind: 'Kirkehistorie · fra starten til nå' },
+  { id: 'bible', name: 'Bibelen', kind: 'Bibelhistorier · fra 1. Mosebok til Johannes\' åpenbaring' },
+  { id: 'gosp', name: 'Evangeliene', kind: 'Evangeliene · livet til Jesus' },
+  { id: 'saint', name: 'Helgener', kind: 'Helgener · fra apostlene til i dag' },
+  { id: 'ot', name: 'Gamle testamente', kind: 'Gamle testamente · i rekkefølge' },
+  { id: 'faith', name: 'Troen og bønn', kind: 'Troen og bønn · forklart enkelt' }
+];
+/* kirkehistorie i tidsrekkefølge (samme emnetekster som i Catholic Faith, så historiene er de samme) */
+const LY_HIST = ["Pentecost and the birth of the Church", "The persecution under Nero", "The catacombs of Rome", "The early Church in Africa",
+  "Constantine and the Edict of Milan", "The Holy Land and its holy places", "The Council of Nicaea and the Creed", "The Desert Fathers",
+  "How the Bible was gathered into one book", "The Council of Chalcedon", "The fall of Rome and the monks who kept learning alive",
+  "Saint Benedict's Rule and the monasteries", "The story of Gregorian chant", "Icons and the iconoclasm controversy", "Eucharistic miracles: Lanciano",
+  "How Christianity came to Norway", "The Battle of Stiklestad", "Nidaros Cathedral and the pilgrims", "The Great Schism of 1054",
+  "The Crusades, told honestly", "The great cathedrals of the Middle Ages", "The story of Santiago de Compostela", "The first universities",
+  "The Franciscan and Dominican friars", "The story of the Christmas crib", "The story of the Rosary", "The Avignon popes and the Western Schism",
+  "The Black Death and the Church", "The Shroud of Turin, what we know and do not know", "The history of the Stations of the Cross",
+  "The Swiss Guard", "Saint Peter's Basilica", "The Reformation", "Our Lady of Guadalupe", "The Church in Norway after the Reformation",
+  "The Jesuits and the missions", "The Council of Trent", "The Battle of Lepanto and the Rosary", "The Church in Japan and the hidden Christians",
+  "The French Revolution and the Church", "Lourdes and the apparitions of 1858", "The First Vatican Council", "The Church in Tanzania and East Africa",
+  "Fatima and the miracle of the sun", "Faith and science: the Big Bang priest Georges Lemaître", "The story of the Divine Mercy devotion",
+  "The Church during the Second World War", "The Second Vatican Council", "Pope John Paul II and the fall of communism", "World Youth Day",
+  "How popes are elected"];
+const lyById = new Map(LIB.map(e => [e.id, e]));
+function lyBibleKey(ref) {   // «Matt 5:1-16» → tall som sorterer i bibelrekkefølge
+  const m = /^(.+?)\s+(\d+):(\d+)/.exec(ref); if (!m) return 1e9;
+  const b = ABBR.indexOf(m[1]); return (b < 0 ? 999 : b) * 1e6 + (+m[2]) * 1e3 + (+m[3]);
+}
+const LY_POOLS = (() => {
+  const B = LIB.filter(e => e.k === 'b').sort((a, b) => lyBibleKey(a.ref) - lyBibleKey(b.ref));
+  const mat = ABBR.indexOf('Matt'), joh = ABBR.indexOf('Joh');
+  const bk = e => ABBR.indexOf(e.ref.split(' ')[0]);
+  const hist = LY_HIST.map(t => lyById.get(libIdT('h', t))).filter(Boolean), hs = new Set(hist.map(e => e.id));
+  return {
+    all: LIB, hist, bible: B,
+    gosp: B.filter(e => bk(e) >= mat && bk(e) <= joh),
+    ot: B.filter(e => bk(e) >= 0 && bk(e) < mat),
+    saint: LIB_SAINTS.map(t => lyById.get(libIdT('s', t))).filter(Boolean),
+    faith: LIB.filter(e => e.k === 'h' && !hs.has(e.id))
+  };
+})();
+LYS.cat = LY_POOLS[store.get('nk_ly_cat', 'all')] ? store.get('nk_ly_cat', 'all') : 'all';
+const lyCat = () => LY_CATS.find(c => c.id === LYS.cat) || LY_CATS[0];
+const lyPool = () => LY_POOLS[LYS.cat] || LIB;
+const lyInCat = id => LYS.cat === 'all' || lyPool().some(e => e.id === id);
+/* køen følger valgt kategori. Har han hørt alle i en kategori, spilles de på nytt fra starten */
+libQueue = function (n) {
+  const h = new Set(libHeard()), P = lyPool(); let L = P.filter(e => !h.has(e.id));
+  if (!L.length && LYS.cat !== 'all') L = P;
+  return L.slice(0, n || 30).map(libItem);
+};
+libLeft = function () { const h = new Set(libHeard()); return lyPool().filter(e => !h.has(e.id)).length };
+libExtend = function () {
+  if (!TTS.item || !TTS.item.lib) return;
+  if (TTS.qi < TTS.queue.length - 4) return;
+  const have = new Set(TTS.queue.map(x => x.id)), h = new Set(libHeard());
+  lyPool().filter(e => !have.has(e.id) && !h.has(e.id)).slice(0, 20).forEach(e => TTS.queue.push(libItem(e)));
+};
+libStart = function () {
+  let q = libQueue(30);
+  if (!q.length) { if (!confirm(LIBT[lang].resetQ)) return; store.set('cf_lib_heard', '[]'); clearTimeout(libSyncSoon.t); libSync(true); q = libQueue(30) }
+  const rs = jget('cf_resume', null); const at = rs && q[0] && rs.id === q[0].id ? rs.f : 0;
+  startItem(q[0], q, at);
+};
+function lySetCat(id) {
+  if (!LY_POOLS[id]) return;
+  const same = id === LYS.cat; LYS.cat = id; store.set('nk_ly_cat', id); lyPaintCats();
+  const it = TTS.item;
+  if (it && it.lib && lyInCat(it.id)) {
+    // historien som går passer: behold den, men resten av køen blir fra den nye kategorien
+    if (!same) { TTS.queue = [it, ...libQueue(30).filter(x => x.id !== it.id)]; TTS.qi = 0 }
+    if (!TTS.playing && !TTS.loading) lyPlay();
+  } else {
+    // ny kategori: start første historie med en gang (trykket er nok til at lyden får lov å starte)
+    const q = libQueue(30); if (!q.length) return;
+    LYS.needNext = false; startItem(q[0], q, 0);
+  }
+  lyPaint(); lyPaintSheet();
+}
+/* «Kirkehistorie · 3 av 51», så han ser hvor i rekka han er */
+function lyItemKind(it) {
+  if (LYS.cat === 'all' || !it.lib) return it.sub;
+  const P = lyPool(), i = P.findIndex(e => e.id === it.id);
+  if (i < 0) return it.sub;
+  return lyCat().name + ' · ' + (i + 1) + ' av ' + P.length + (it.lib.ref ? ' · ' + it.lib.ref : '');
+}
+function lyPaintCats() {
+  lyCats.innerHTML = '';
+  LY_CATS.forEach(c => {
+    const b = mk('button', c.id === LYS.cat ? 'on' : '', c.name); b.type = 'button'; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', c.id === LYS.cat ? 'true' : 'false'); b.onclick = () => lySetCat(c.id); lyCats.appendChild(b);
+  });
+  const on = lyCats.querySelector('.on'); if (on) requestAnimationFrame(() => { try { on.scrollIntoView({ inline: 'nearest', block: 'nearest' }) } catch (e) {} });
+}
 
 /* ---------- Handlinger ---------- */
 function lyPlay() {
@@ -99,7 +201,16 @@ function lySetOpen(on) {
   if (!on) { if (TTS.playing) pauseTTS(); lyTimerOff(); lySheet(false) }
   lyPaint();
 }
-lyBtn.onclick = () => lySetOpen(!LYS.open);
+/* Knappen reagerer med en gang fingeren slippes (ikke vente på «click», som iPhone av og til dropper),
+   og har stor usynlig trykkflate. click er reserve (tastatur), men teller ikke dobbelt. */
+let lyBtnDown = false, lyBtnAt = 0;
+lyBtn.addEventListener('pointerdown', e => { lyBtnDown = true; lyBtn.classList.add('press') });
+lyBtn.addEventListener('pointerup', e => {
+  lyBtn.classList.remove('press'); if (!lyBtnDown) return; lyBtnDown = false;
+  lyBtnAt = Date.now(); lySetOpen(!LYS.open);
+});
+['pointercancel', 'pointerleave'].forEach(t => lyBtn.addEventListener(t, () => { lyBtnDown = false; lyBtn.classList.remove('press') }));
+lyBtn.addEventListener('click', () => { if (Date.now() - lyBtnAt < 800) return; lySetOpen(!LYS.open) });
 $('#lyPlay').onclick = lyToggle;
 $('#lyNext').onclick = lyNext;
 $('#lyPrev').onclick = lyPrev;
@@ -142,11 +253,11 @@ function lyPaint() {
   if (!it) {
     const left = libLeft(), rs = jget('cf_resume', null), q0 = libQueue(1)[0];
     const resume = rs && q0 && rs.id === q0.id && rs.f > 0.02 ? libTitles()[rs.id] || q0.title : '';
-    $('#lyKind').textContent = resume ? 'Fortsett der du slapp' : 'Catholic Faith · Uendelig lytting';
-    $('#lyTitle').textContent = resume || (left ? 'Trykk play for en ny historie' : 'Du har hørt alle historiene');
+    $('#lyKind').textContent = resume ? 'Fortsett der du slapp' : lyCat().kind;
+    $('#lyTitle').textContent = resume || (left ? 'Trykk play for en ny historie' : (LYS.cat === 'all' ? 'Du har hørt alle historiene' : 'Hørt alle her. Trykk play for å høre dem igjen'));
     $('#lyCur').textContent = '0:00'; $('#lyDur').textContent = '0:00'; seek.value = 0; seek.style.setProperty('--p', '0%');
   } else {
-    $('#lyKind').textContent = TTS.loading ? 'Lager historien …' : it.sub;
+    $('#lyKind').textContent = TTS.loading ? 'Lager historien …' : lyItemKind(it);
     $('#lyTitle').textContent = it.title;
     if (!LYS.drag) {
       const fr = curFrac(); seek.value = Math.round(fr * 1000); seek.style.setProperty('--p', fr * 100 + '%');
@@ -203,10 +314,15 @@ function lyPaintSheet() {
   }
 
   // historiene
-  const heard = libHeard().length, left = libLeft();
-  box.appendChild(mk('div', 'ly-note', left + ' nye historier · ' + heard + ' hørt. Engelsk AI-stemme, samme som i Catholic Faith.'));
+  box.appendChild(mk('div', 'ly-sh-h', 'Hva vil du høre?'));
+  const cc = mk('div', 'ly-chips');
+  LY_CATS.forEach(c => { const b = mk('button', c.id === LYS.cat ? 'on' : '', c.name); b.type = 'button'; b.onclick = () => lySetCat(c.id); cc.appendChild(b) });
+  box.appendChild(cc);
+  const left = libLeft(), tot = lyPool().length;
+  box.appendChild(mk('div', 'ly-note', lyCat().kind + '. ' + left + ' av ' + tot + ' er nye. Engelsk AI-stemme, samme som i Catholic Faith.'));
 }
 
 /* ---------- Start ---------- */
 MUS.load().then(() => { lyPaint() }).catch(() => {});
+lyPaintCats();
 lyPaint();

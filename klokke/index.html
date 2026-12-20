@@ -43,24 +43,33 @@
   /* ---------- Lytteboks (bare telefon) ---------- */
   :root { --ui: calc(var(--level) + 0.2); }
   .ly-ui { display: none; }
+  html.ly-phone .ly-dock { display: flex; }
   html.ly-phone .ly-toggle { display: grid; }
   html.ly-phone.ly-open .ly-box { display: block; }
   html.ly-phone .ly-sheet { display: flex; }
   .ly-ui, .ly-ui button { font-family: "Helvetica Neue", Arial, sans-serif; color: rgba(var(--red), var(--ui)); }
   .ly-ui button { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
   .ly-ui button:disabled { opacity: .35; }
-  .ly-toggle {
-    position: fixed; z-index: 5; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
-    width: 48px; height: 48px; border-radius: 50%; place-items: center;
-    border: 1px solid rgba(var(--red), calc(var(--ui) * .35)) !important; background: rgba(var(--red), .04) !important;
-    transition: opacity .3s, transform .3s;
-  }
-  .ly-toggle svg { width: 22px; height: 22px; }
-  .ly-toggle.on { opacity: .55; }
-  html.ly-open .ly-toggle { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }
-  .ly-box {
-    position: fixed; z-index: 4; left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right));
+  /* Boksen og knappen ligger i samme «dokk» nederst. Knappen står alltid på samme sted,
+     så samme trykk åpner og lukker (Willy 2026-12-20). Dokken slipper trykk gjennom der den er tom. */
+  .ly-dock {
+    position: fixed; z-index: 5; left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right));
     bottom: calc(12px + env(safe-area-inset-bottom));
+    flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none;
+  }
+  .ly-dock > * { pointer-events: auto; }
+  .ly-toggle {
+    position: relative; width: 56px; height: 56px; border-radius: 50%; place-items: center; flex: none;
+    border: 1px solid rgba(var(--red), calc(var(--ui) * .45)) !important; background: rgba(var(--red), .06) !important;
+    touch-action: none; transition: opacity .3s, transform .15s, background .2s;
+  }
+  /* usynlig, mye større trykkflate rundt knappen */
+  .ly-toggle::after { content: ""; position: absolute; inset: -22px; border-radius: 50%; }
+  .ly-toggle svg { width: 26px; height: 26px; pointer-events: none; }
+  .ly-toggle.press { transform: scale(.9); background: rgba(var(--red), calc(var(--ui) * .25)) !important; }
+  .ly-toggle.on { background: rgba(var(--red), calc(var(--ui) * .18)) !important; border-color: rgba(var(--red), var(--ui)) !important; }
+  .ly-box {
+    position: relative; align-self: stretch;
     padding: 16px 16px 12px; border-radius: 26px;
     background: rgba(var(--red), .05); border: 1px solid rgba(var(--red), calc(var(--ui) * .28));
     -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2);
@@ -78,7 +87,13 @@
   .ly-ic.big { width: 60px; height: 60px; background: rgba(var(--red), calc(var(--ui) * .16)) !important; }
   .ly-ic.big svg { width: 30px; height: 30px; }
   .ly-ic:active { transform: scale(.92); }
-  .ly-tl { margin-top: 12px; }
+  /* kategorier (Willy 2026-12-20) */
+  .ly-cats { display: flex; gap: 7px; overflow-x: auto; margin: 12px -16px 0; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ly-cats::-webkit-scrollbar { display: none; }
+  .ly-cats button { flex: none; min-height: 38px; padding: 0 14px; border-radius: 999px; font-size: 14px; white-space: nowrap; touch-action: manipulation;
+    border: 1px solid rgba(var(--red), calc(var(--ui) * .3)) !important; }
+  .ly-cats button.on { background: rgba(var(--red), calc(var(--ui) * .2)) !important; border-color: rgba(var(--red), var(--ui)) !important; }
+  .ly-tl { margin-top: 10px; }
   .ly-ui input[type=range] {
     -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0; display: block;
   }
@@ -129,17 +144,16 @@
   @media (orientation: portrait) {
     html.ly-phone { --big: 58vw; }
     html.ly-phone.ly-open { --big: 40vw; }
-    html.ly-phone.ly-open body { padding-bottom: 185px; }
+    html.ly-phone.ly-open body { padding-bottom: 300px; }
   }
   @media (orientation: landscape) {
     html.ly-phone { --big: min(25vw, 54vh); }
     html.ly-phone.ly-open { --big: min(15vw, 40vh); }
     html.ly-phone.ly-open body { padding-right: 290px; }
-    html.ly-phone .ly-box { left: auto; width: 310px; }
-    html.ly-open .ly-toggle { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); right: calc(332px + env(safe-area-inset-right)); }
+    html.ly-phone .ly-dock { left: auto; width: 330px; }
   }
-  /* litt «zoomet ut» (Willy 2026-12-08): boksen, knappen og menyen 85 % */
-  html.ly-phone .ly-box, html.ly-phone .ly-toggle { zoom: .85; }
+  /* litt «zoomet ut» (Willy 2026-12-08): boksen og knappen 85 % */
+  html.ly-phone .ly-dock { zoom: .85; }
   html.ly-phone .ly-sheet > * { zoom: .9; }
 </style>
 </head>
@@ -225,6 +239,6 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
-<script src="lytt-shim.js?v=20261209a"></script>
+<script src="lytt-shim.js?v=20261220a"></script>
 </body>
 </html>
