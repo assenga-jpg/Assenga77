@@ -10,14 +10,19 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const TX = {
  no: {
   btn: 'Øyestyring', introH: 'Finn din måte å lese på',
-  introP: 'Tre korte tester, ca. 5 minutter til sammen. Etterpå følger teksten øynene dine i ditt tempo.',
-  plan: [['Øyetest', 'Du ser på prikker, så Pace lærer hvor du ser. Ca. 1 minutt.'], ['Lesefart', 'Du leser to korte tekster og svarer på spørsmål. Ca. 3 minutter.'], ['Les med øynene', 'Du leser én tekst mens kameraet følger med. Da ser Pace hvordan du faktisk leser.']],
+  introP: 'Tre tester, ca. 8 minutter til sammen. Du gjør dem bare én gang. Etterpå følger teksten øynene dine i ditt tempo.',
+  plan: [['Øyetest', 'Du ser på prikker, så Pace lærer akkurat dine øyne. Ca. 4 minutter, med små pauser.'], ['Lesefart', 'Du leser to korte tekster og svarer på spørsmål. Ca. 3 minutter.'], ['Les med øynene', 'Du leser én tekst mens kameraet følger med. Da ser Pace hvordan du faktisk leser.']],
   tips: ['Sett telefonen fast mot noe. Den må stå stille.', 'Ha lys på ansiktet, ikke sterkt lys bak deg.', 'Ca. 30–40 cm fra ansiktet.', 'Finn stillingen du skal lese i før du starter.'],
   privacy: 'Kameraet brukes bare her på telefonen. Ingen bilder lagres eller sendes.',
   start: 'Start kamera', cancel: 'Avbryt', loading: 'Laster øyesporing… (ca. 19 MB første gang)',
   camErr: 'Fikk ikke tilgang til kameraet. Sjekk at du tillot kamera for denne siden i Safari (aA-menyen › Nettstedinnstillinger › Kamera).',
   loadErr: 'Klarte ikke å laste øyesporingen. Sjekk nettet og prøv igjen.',
   tag1: 'Test 1 av 3: øyetest', tag3: 'Test 3 av 3: les med øynene',
+  parts: { line: ['Nå kommer linjer', 'Følg prikken bortover, som når du leser.'], near: ['Kom litt nærmere', 'Flytt hodet ca. 5 cm nærmere skjermen og bli der.'], far: ['Gå litt lenger unna', 'Flytt hodet ca. 5 cm lenger unna enn du pleier, og bli der.'], tilt: ['Senk hodet litt', 'Flytt hodet litt ned eller til siden, og bli der.'], back: ['Tilbake til vanlig stilling', 'Sett deg slik du skal lese. Blunk litt og hvil øynene.'], check: ['Siste del: sjekken', 'Nå måler Pace hvor godt den treffer. Se rett på hver prikk.'] },
+  partIn: 'Fortsetter om {s}', calc: 'Finner modellen som passer øynene dine best …', copy: 'Kopier tallene', copied: 'Kopiert. Lim det inn til Claude.',
+  modeH: { sit: 'Øyetest', lie: 'Øyetest når du ligger', walk: 'Øyetest for når du går' },
+  modeP: { sit: 'Sett telefonen slik du skal lese. Ansiktet skal være midt i bildet.', lie: 'Legg deg slik du pleier å lese, og hold telefonen som vanlig. Støtt gjerne armene. Slå på rotasjonslåsen hvis du ligger på siden.', walk: 'Stå stille nå, og hold telefonen slik du gjør når du går. Støtt albuene mot kroppen.' },
+  modeShort: 'Pace kjenner øynene dine fra før. Denne korte testen (ca. 1 minutt) lærer den stillingen, og du trenger bare gjøre den én gang.',
   posH: 'Plasser telefonen', posP: 'Sett telefonen slik du skal lese. Ansiktet skal være midt i bildet.',
   faceOk: 'Ansiktet er funnet', faceNo: 'Finner ikke ansiktet ennå', calGo: 'Start øyetesten',
   look: 'Se på prikken', lookV: 'Se på prikken (sjekker treffsikkerhet)', follow: 'Følg prikken med øynene', lost: 'Finner ikke ansiktet, hold telefonen stille',
@@ -48,14 +53,19 @@ const TX = {
  },
  en: {
   btn: 'Eye control', introH: 'Find the way you read',
-  introP: 'Three short tests, about 5 minutes in total. After that the text follows your eyes at your pace.',
-  plan: [['Eye test', 'You look at dots so Pace learns where you look. About 1 minute.'], ['Reading speed', 'You read two short passages and answer questions. About 3 minutes.'], ['Read with your eyes', 'You read one passage while the camera follows. That shows Pace how you actually read.']],
+  introP: 'Three tests, about 8 minutes in total. You only do them once. After that the text follows your eyes at your pace.',
+  plan: [['Eye test', 'You look at dots so Pace learns your eyes. About 4 minutes, with short breaks.'], ['Reading speed', 'You read two short passages and answer questions. About 3 minutes.'], ['Read with your eyes', 'You read one passage while the camera follows. That shows Pace how you actually read.']],
   tips: ['Lean the phone against something. It has to stay still.', 'Light on your face, not a bright light behind you.', 'About 30–40 cm from your face.', 'Get into the position you will read in before you start.'],
   privacy: 'The camera is only used here on the phone. No images are saved or sent.',
   start: 'Start camera', cancel: 'Cancel', loading: 'Loading eye tracking… (about 19 MB the first time)',
   camErr: 'Could not access the camera. Check that you allowed the camera for this site in Safari (aA menu › Website Settings › Camera).',
   loadErr: 'Could not load eye tracking. Check your connection and try again.',
   tag1: 'Test 1 of 3: eye test', tag3: 'Test 3 of 3: read with your eyes',
+  parts: { line: ['Now some lines', 'Follow the dot across, like when you read.'], near: ['Come a little closer', 'Move your head about 5 cm closer to the screen and stay there.'], far: ['Move back a little', 'Move your head about 5 cm further away than usual and stay there.'], tilt: ['Lower your head a little', 'Move your head a little down or to the side and stay there.'], back: ['Back to normal', 'Sit the way you will read. Blink a little and rest your eyes.'], check: ['Last part: the check', 'Now Pace measures how well it hits. Look straight at each dot.'] },
+  partIn: 'Continues in {s}', calc: 'Finding the model that fits your eyes best …', copy: 'Copy the numbers', copied: 'Copied.',
+  modeH: { sit: 'Eye test', lie: 'Eye test for lying down', walk: 'Eye test for walking' },
+  modeP: { sit: 'Set the phone the way you will read. Your face should be in the middle of the picture.', lie: 'Lie down the way you usually read and hold the phone as normal. Support your arms if you can. Turn on rotation lock if you lie on your side.', walk: 'Stand still for now, and hold the phone the way you do when you walk. Keep your elbows against your body.' },
+  modeShort: 'Pace already knows your eyes. This short test (about 1 minute) teaches it this position, and you only need to do it once.',
   posH: 'Place the phone', posP: 'Set the phone the way you will read. Your face should be in the middle of the picture.',
   faceOk: 'Face found', faceNo: 'No face found yet', calGo: 'Start the eye test',
   look: 'Look at the dot', lookV: 'Look at the dot (checking accuracy)', follow: 'Follow the dot with your eyes', lost: 'Face lost, keep the phone still',
@@ -125,6 +135,7 @@ css.textContent = `
 .accSc span.me{border-color:var(--plum2);color:var(--ink);font-weight:700}
 .accSc u{position:absolute;top:0;width:0;height:0;margin-left:-7px;border:7px solid transparent;border-top:10px solid light-dark(#5b2350,#f0cbe6)}
 .rx.wide{grid-template-columns:1fr}
+#partBox{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:var(--bg)}#partBox h1{font-size:28px}
 #rdBox{position:fixed;inset:0;padding:max(56px,calc(env(safe-area-inset-top) + 48px)) 20px 20px;display:flex;flex-direction:column;align-items:center;gap:36px;background:var(--bg)}
 #rdTxt{max-width:380px;font:19px/1.7 Literata,Georgia,serif}
 .accBig{font:700 54px/1 Inter,sans-serif;color:light-dark(#5b2350,#f0cbe6);margin:6px 0 4px}
@@ -150,7 +161,10 @@ setLabels();
 /* ---------------- state ---------------- */
 const E = window.paceEye = { on: false, hold: false, flow: null, speed: (dt, tv) => tv };
 let lm = null, stream = null, running = false, lastDet = 0, lastTs = 0;
-let model = A.store.get('eyeModel3', null);
+const MODES = ['sit', 'lie', 'walk'];
+const mode = () => A.st.mode || 'sit';
+const loadM = k => { const m = A.store.get('eyeM4.' + k, null); return m && m.w0 === innerWidth ? m : null; };
+let model = null;           // bygges fra lagrede data når matten under er klar
 let raw = null;             // siste råprediksjon {x,y}
 let gaze = null;            // filtrert {x,y}
 let feat = null, blink = 0, faceAt = 0, faceOk = false;
@@ -169,7 +183,9 @@ function solve(M, b) { // Gauss med delvis pivotering
   }
   return M.map((r, i) => r[n] / (r[i] || 1e-12));
 }
+const NL = 21, PW = 10, PH = 6, NP = PW * PH * 2; // 21 mål fra ansiktet, så et lite bilde av hvert øye
 function expand(f, set) { // set 0: lineær, 1: + kvadrater av øyetrekk
+  if (f.length > NL) f = f.slice(0, NL);
   if (!set) return f;
   const q = []; for (let i = 0; i < 8; i++) q.push(f[i] * f[i]);
   q.push(f[1] * f[3], f[0] * f[2], f[8] * f[13]);
@@ -195,7 +211,39 @@ function fit(rows, ys, lam, set, wt) {
   for (let a = 0; a < d; a++) { for (let c = 0; c < a; c++) G[a][c] = G[c][a]; G[a][a] += lam * sw; }
   return { set, mu, sd, w: gs.map(g => solve(G, g)), b };
 }
+// Personlig modell som også ser på selve øyebildet. p = vekt på bildet, r = hvor mye buet sammenheng som tillates.
+const kern = (a, b, r) => { let d = 0, q = 0; for (let i = 0; i < a.length; i++) { d += a[i] * b[i]; q += (a[i] - b[i]) ** 2; } return d + (r ? r * Math.exp(-q / 2) : 0); };
+function scaler(rows, p) {
+  const n = rows.length, d = rows[0].length, mu = Array(d).fill(0), sd = Array(d).fill(0);
+  rows.forEach(r => r.forEach((v, j) => mu[j] += v / n)); rows.forEach(r => r.forEach((v, j) => sd[j] += (v - mu[j]) ** 2 / n));
+  const k = sd.map((v, j) => (j < NL ? 1 / Math.sqrt(NL) : Math.sqrt(p / NP)) / Math.max(Math.sqrt(v), j < NL ? FLOOR[j] : .25));
+  const D = p ? d : NL;
+  return f => { const z = new Float64Array(D); for (let j = 0; j < D; j++) { const lim = j < NL ? 5 / Math.sqrt(NL) : 5 * Math.sqrt(p / NP); z[j] = Math.max(-lim, Math.min(lim, (f[j] - mu[j]) * k[j])); } return z; };
+}
+function chol(K, n, bs) { // løser K a = b for symmetrisk K (Float64Array n*n, ødelegges)
+  for (let j = 0; j < n; j++) {
+    const jn = j * n; let v = K[jn + j]; for (let k = 0; k < j; k++) v -= K[jn + k] ** 2; const q = Math.sqrt(Math.max(v, 1e-9)); K[jn + j] = q;
+    for (let i = j + 1; i < n; i++) { const N = i * n; let t = K[N + j]; for (let k = 0; k < j; k++) t -= K[N + k] * K[jn + k]; K[N + j] = t / q; }
+  }
+  return bs.map(b => { const a = Float64Array.from(b); for (let i = 0; i < n; i++) { let t = a[i]; for (let k = 0; k < i; k++) t -= K[i * n + k] * a[k]; a[i] = t / K[i * n + i]; } for (let i = n - 1; i >= 0; i--) { let t = a[i]; for (let k = i + 1; k < n; k++) t -= K[k * n + i] * a[k]; a[i] = t / K[i * n + i]; } return a; });
+}
+function gram(Z, r) { const n = Z.length, G = new Float64Array(n * n); for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) G[i * n + j] = G[j * n + i] = kern(Z[i], Z[j], r); return G; }
+function ksolve(G, n0, ix, ys, lam, wt) { // G for alle rader, ix = radene det skal læres av
+  const n = ix.length, K = new Float64Array(n * n), sw = ix.reduce((a, i) => a + wt[i], 0);
+  for (let a = 0; a < n; a++) { for (let c = 0; c <= a; c++) K[a * n + c] = G[ix[a] * n0 + ix[c]]; K[a * n + a] += lam * sw / n / wt[ix[a]]; }
+  const b = ys.map(y => ix.reduce((a, i) => a + wt[i] * y[i], 0) / sw);
+  return { b, al: chol(K, n, ys.map((y, k) => ix.map(i => y[i] - b[k]))) };
+}
+function train(D, c) { // én modell av typen c ut fra lagrede data
+  if (c.set != null) return fit(D.X, [D.x, D.y], c.lam, c.set, D.w);
+  const zf = scaler(D.X, c.p), Z = D.X.map(zf), n = Z.length, q = ksolve(gram(Z, c.r), n, D.X.map((_, i) => i), [D.x, D.y], c.lam, D.w);
+  return { zf, Z, r: c.r, b: q.b, al: q.al };
+}
+const build = M => { M.ms = M.cf.map(c => train(M.D, c)); return M; };
+const saveM = () => { const { ms, ...o } = model; A.store.set('eyeM4.' + model.mode, o); };
+function useMode() { const m = loadM(mode()); model = m ? build(m) : null; }
 function predict1(m, f) {
+  if (m.al) { const z = m.zf(f), o = [...m.b]; for (let i = 0; i < m.Z.length; i++) { const k = kern(z, m.Z[i], m.r); o[0] += k * m.al[0][i]; o[1] += k * m.al[1][i]; } return o; }
   const x = expand(f, m.set);
   return m.w.map((w, k) => m.b[k] + w.reduce((a, wj, j) => a + wj * Math.max(-5, Math.min(5, (x[j] - m.mu[j]) / m.sd[j])), 0));
 }
@@ -235,6 +283,22 @@ class OneEuro { // jevner ut blikket uten mye forsinkelse
 let fx = new OneEuro(0.5, 0.004), fy = new OneEuro(0.5, 0.004);
 
 /* ---------------- trekk fra ansiktet ---------------- */
+const pc = document.createElement('canvas'); pc.width = PW * 6; pc.height = PH * 3; let pcx = null;
+function patches(R, L) { // to rette, små gråtonebilder av øynene, uavhengig av lys og hodets helling
+  pcx = pcx || pc.getContext('2d', { willReadFrequently: true });
+  const w = PW * 3, h = PH * 3, out = [];
+  [R, L].forEach((e, k) => {
+    const sc = w / (e.w * 1.25); pcx.save(); pcx.beginPath(); pcx.rect(k * w, 0, w, h); pcx.clip();
+    pcx.translate(k * w + w / 2, h / 2); pcx.scale(sc, sc); pcx.rotate(-e.ang); pcx.drawImage(cam, -e.c[0], -e.c[1], cam.videoWidth, cam.videoHeight); pcx.restore();
+  });
+  const d = pcx.getImageData(0, 0, w * 2, h).data;
+  for (let k = 0; k < 2; k++) {
+    const v = []; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { let s = 0; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const o = ((y * 3 + j) * w * 2 + k * w + x * 3 + i) * 4; s += .3 * d[o] + .59 * d[o + 1] + .11 * d[o + 2]; } v.push(s / 9); }
+    out.push(...norm(v));
+  }
+  return out;
+}
+function norm(v) { const m = v.reduce((a, q) => a + q, 0) / v.length, s = Math.sqrt(v.reduce((a, q) => a + (q - m) ** 2, 0) / v.length) + 3; return v.map(q => Math.round((q - m) / s * 100) / 100); }
 function features(res) {
   const p = res.faceLandmarks?.[0]; if (!p) return null;
   const W = cam.videoWidth || 640, H = cam.videoHeight || 480;
@@ -244,7 +308,7 @@ function features(res) {
     const a = P(l), b = P(r), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     const dx = b[0] - a[0], dy = b[1] - a[1], w = Math.hypot(dx, dy) || 1, ux = dx / w, uy = dy / w, vx = -uy, vy = ux;
     const I = P(ir), U = P(up), D = P(lo), rx = I[0] - c[0], ry = I[1] - c[1];
-    return { x: (rx * ux + ry * uy) / w, y: (rx * vx + ry * vy) / w, open: Math.hypot(U[0] - D[0], U[1] - D[1]) / w, up: ((I[0] - U[0]) * vx + (I[1] - U[1]) * vy) / w, w };
+    return { x: (rx * ux + ry * uy) / w, y: (rx * vx + ry * vy) / w, open: Math.hypot(U[0] - D[0], U[1] - D[1]) / w, up: ((I[0] - U[0]) * vx + (I[1] - U[1]) * vy) / w, w, c, ang: Math.atan2(dy, dx) };
   }
   const R = eye(33, 133, 159, 145, 468), L = eye(362, 263, 386, 374, 473);
   const bs = {}; (res.faceBlendshapes?.[0]?.categories || []).forEach(c => bs[c.categoryName] = c.score);
@@ -262,21 +326,26 @@ function features(res) {
     (bs.eyeLookInRight || 0) - (bs.eyeLookOutRight || 0),          // 11
     pitch, yaw, roll,                                     // 12-14 hodets vinkel
     tx_ / 10, ty_ / 10, tz_ / 10,                         // 15-17 hodets posisjon
-    nose[0] / W, nose[1] / H, (R.w + L.w) / W             // 18-20 plassering i bildet
+    nose[0] / W, nose[1] / H, (R.w + L.w) / W,            // 18-20 plassering i bildet
+    ...patches(R, L)                                      // 21- øyebildene
   ];
 }
 
 /* ---------------- simulering (bare #sim) ---------------- */
-let simT = { x: innerWidth / 2, y: innerHeight / 2 }, simHead = { p: 0, y: 0, ty: 0 }, simClosed = false, simFace = true;
+let simT = { x: innerWidth / 2, y: innerHeight / 2 }, simHead = { p: 0, y: 0, ty: 0, d: 40 }, simClosed = false, simFace = true;
 function simFeatures(T = simT, H = simHead, W = innerWidth, HH = innerHeight) {
   // Skjerm 7 x 15 cm, 40 cm unna. Blikkvinkel = hodets vinkel + øyets vinkel, pluss målestøy.
   const n = s => (Math.random() + Math.random() + Math.random() - 1.5) * 2 * s * (window.__simNoise || 1);
-  const av = Math.atan((T.y / HH * 15 + 1 - H.ty) / 40), ah = Math.atan((T.x / W - .5) * 7 / 40);
+  const av = Math.atan((T.y / HH * 15 + 1 - H.ty) / H.d), ah = Math.atan((T.x / W - .5) * 7 / H.d);
   const ev = av - H.p, eh = ah - H.y, iy = .42 * Math.sin(ev), ix = .42 * Math.sin(eh);
   blink = simClosed ? .9 : .15 + Math.max(0, ev) * .8; const o = simClosed ? .04 : .3 - ev * .25;
   return [ix + n(.01), iy + n(.01), ix + n(.01), iy + n(.01), o + n(.01), o + n(.01), .12 + iy * .6 + n(.01), .12 + iy * .6 + n(.01),
     Math.max(0, ev * 2) + n(.03), Math.max(0, -ev * 2) + n(.03), eh * 2 + n(.03), -eh * 2 + n(.03),
-    H.p + n(.006), H.y + n(.006), n(.004), n(.01), H.ty / 10 + n(.01), -4 + n(.02), .5 + H.y * .3 + n(.002), .5 + H.p * .3 + H.ty * .015 + n(.002), .12 + n(.0008)];
+    H.p + n(.006), H.y + n(.006), n(.004), n(.01), H.ty / 10 + n(.01), -H.d / 10 + n(.02), .5 + H.y * .3 + n(.002), .5 + H.p * .3 + H.ty * .015 + n(.002), .12 * 40 / H.d + n(.0008), ...simEye(ix, iy, o, n), ...simEye(ix, iy, o, n)];
+}
+
+function simEye(ix, iy, o, n) { // tegnet øye: mørk iris, hvitt øye, hud over og under øyelokket
+  const v = []; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const X = ((x + .5) / PW - .5) * 1.25, Y = ((y + .5) / PH - .5) * .75, r = Math.hypot(X - ix, Y - iy), lid = Math.abs(Y) > o * (.55 - X * X); v.push((lid ? 140 : 210 - 160 / (1 + Math.exp((r - .16) * 30))) + n(6)); } return norm(v);
 }
 
 /* ---------------- kamera og løkke ---------------- */
@@ -328,7 +397,9 @@ function onFrame(f, now) {
 
 /* ---------------- kalibrering ---------------- */
 const CAL = [[.5, .5], [.15, .1], [.85, .1], [.5, .2], [.15, .32], [.85, .32], [.5, .42], [.15, .55], [.85, .55], [.5, .66], [.15, .78], [.85, .78], [.5, .9]];
-const VAL = [[.3, .16], [.7, .28], [.4, .38], [.65, .5], [.3, .6], [.7, .72], [.4, .85]];
+const CAL2 = [[.3, .14], [.7, .14], [.5, .26], [.2, .37], [.8, .37], [.35, .48], [.65, .48], [.2, .61], [.8, .61], [.5, .72], [.3, .84], [.7, .84]];
+const POSE = [[.5, .15], [.2, .35], [.8, .5], [.2, .65], [.5, .85]];
+const VAL = [[.3, .16], [.7, .28], [.4, .38], [.65, .5], [.3, .6], [.7, .72], [.4, .85], [.6, .11], [.25, .45], [.75, .58], [.5, .78], [.55, .33]];
 const BLK = 6;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const n1 = x => x.toFixed(1).replace('.', A.st.lang === 'no' ? ',' : '.');
@@ -341,7 +412,7 @@ const stopX = () => '<button class="x" id="calStop" style="position:fixed;z-inde
 
 function intro() {
   A.setPlaying(false);
-  showOv('<h1>' + esc(tx('introH')) + '</h1><p class="lead">' + esc(tx('introP')) + '</p>' + tx('plan').map((p, i) => '<div class="rx"><b>' + (i + 1) + '</b><div><h3>' + esc(p[0]) + '</h3><p>' + esc(p[1]) + '</p></div></div>').join('') + '<div class="good"><ul>' + tx('tips').map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div><p style="font-size:14px;color:var(--soft)">' + esc(tx('privacy')) + '</p><p class="warn" id="eyeErr" hidden></p><div class="acts"><button class="btn" id="eyeStart">' + esc(tx('start')) + '</button><button class="btn alt" id="eyeCancel">' + esc(tx('cancel')) + '</button></div>');
+  showOv('<h1>' + esc(tx('introH')) + '</h1><p class="lead">' + esc(tx('introP')) + '</p>' + tx('plan').map((p, i) => '<div class="rx"><b>' + (i + 1) + '</b><div><h3>' + esc(p[0]) + '</h3><p>' + esc(p[1]) + '</p></div></div>').join('') + '<div class="good"><ul>' + tx('tips').slice(mode() === 'sit' ? 0 : 1).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div><p style="font-size:14px;color:var(--soft)">' + esc(tx('privacy')) + '</p><p class="warn" id="eyeErr" hidden></p><div class="acts"><button class="btn" id="eyeStart">' + esc(tx('start')) + '</button><button class="btn alt" id="eyeCancel">' + esc(tx('cancel')) + '</button></div>');
 }
 async function begin() {
   const run = ++calRun;
@@ -352,10 +423,18 @@ async function begin() {
   position();
 }
 function position(err) {
-  showOv(tag('tag1') + '<h1>' + esc(tx('posH')) + '</h1><p class="lead">' + esc(tx('posP')) + '</p>' + (err ? '<p class="warn">' + esc(err) + '</p>' : '') + '<video id="eyePrev" playsinline muted autoplay></video><p class="eyeStat no" id="eyeStat">' + esc(tx('faceNo')) + '</p><div class="acts"><button class="btn" id="calGo" disabled>' + esc(tx('calGo')) + '</button><button class="btn alt" id="eyeCancel">' + esc(tx('cancel')) + '</button></div>');
+  showOv((baseOf() ? '' : tag('tag1')) + '<h1>' + esc(tx('modeH')[mode()]) + '</h1><p class="lead">' + esc(tx('modeP')[mode()]) + '</p>' + (baseOf() ? '<p>' + esc(tx('modeShort')) + '</p>' : '') + (err ? '<p class="warn">' + esc(err) + '</p>' : '') + '<video id="eyePrev" playsinline muted autoplay></video><p class="eyeStat no" id="eyeStat">' + esc(tx('faceNo')) + '</p><div class="acts"><button class="btn" id="calGo" disabled>' + esc(tx('calGo')) + '</button><button class="btn alt" id="eyeCancel">' + esc(tx('cancel')) + '</button></div>');
   const pv = $('eyePrev'); if (SIM) { pv.style.display = 'none'; } else { pv.srcObject = stream; pv.play().catch(() => {}); }
 }
 let calRun = 0;
+// Full test i en annen stilling fra før? Da holder det med en kort test her, bygget oppå den.
+const baseOf = () => { for (const k of MODES) if (k !== mode()) { const m = loadM(k); if (m?.full) return m; } return null; };
+async function part(k, run, sec = 5) { // liten pause mellom delene, går videre av seg selv så telefonen ikke flytter seg
+  dot.style.display = msg.style.display = 'none'; const [h, t] = tx('parts')[k];
+  const el = document.createElement('div'); el.id = 'partBox'; el.innerHTML = '<h1>' + esc(h) + '</h1><p class="lead">' + esc(t) + '</p><p class="eyeStat"></p>'; inEl.prepend(el);
+  for (let i = sec; i > 0 && run === calRun; i--) { el.lastChild.textContent = fill(tx('partIn'), { s: i }); await wait(1000); }
+  el.remove();
+}
 function clean(got) { // fjerner halvveis blunk og bilder der blikket ennå var på vei
   if (got.length < 8) return got;
   const mo = median(got.map(f => f[4] + f[5])), my = median(got.map(f => f[1] + f[3])), sy = 1.4826 * median(got.map(f => Math.abs(f[1] + f[3] - my))) + .01;
@@ -384,80 +463,82 @@ async function look(px, py, label, ms = 900) { // viser en prikk og samler data
   }
   return ms > 2000 ? got.filter(f => f[4] + f[5] > .6 * median(got.map(g => g[4] + g[5]))) : clean(got);
 }
-async function pursue(px, y0, y1, ms, run) { // prikken glir, øynene følger: tett måling av hele høyden
-  putDot(px, y0, tx('follow')); dot.style.display = 'block'; simT = { x: px, y: y0 };
+async function pursue(x0, y0, x1, y1, ms, run) { // prikken glir, øynene følger: tett måling
+  putDot(x0, y0, tx('follow')); dot.classList.add('small'); dot.style.display = 'block'; simT = { x: x0, y: y0 };
   await wait(700); if (run !== calRun) return [];
-  const got = [], t0 = performance.now(), at = t => y0 + (y1 - y0) * Math.max(0, Math.min(1, t / ms));
-  let k = 0;
-  sink = (f, now) => { const t = now - t0; if (f && !closed(f) && t > 350 && t < ms && k++ % 2 === 0) got.push([f.slice(), at(t - 110)]); }; // øynene ligger ca. 0,1 s bak
-  while (performance.now() - t0 < ms && run === calRun) { const y = at(performance.now() - t0); dot.style.top = y + 'px'; simT = { x: px, y: at(performance.now() - t0 - 110) }; await wait(16); }
+  const got = [], t0 = performance.now(), at = t => { const q = Math.max(0, Math.min(1, t / ms)); return [x0 + (x1 - x0) * q, y0 + (y1 - y0) * q]; };
+  sink = (f, now) => { const t = now - t0; if (f && !closed(f) && t > 350 && t < ms) got.push([f.slice(), ...at(t - 110)]); }; // øynene ligger ca. 0,1 s bak
+  while (performance.now() - t0 < ms && run === calRun) { const t = performance.now() - t0, [x, y] = at(t), g = at(t - 110); dot.style.left = x + 'px'; dot.style.top = y + 'px'; simT = { x: g[0], y: g[1] }; await wait(16); }
   sink = null; return got;
 }
 async function calibrate() {
-  const run = ++calRun; showOv(stopX());
-  const rows = [], xs = [], ys = [], grp = [], lum = []; const W = innerWidth, H = innerHeight;
-  // Snitt av BLK bilder på rad: mindre kamerastøy i det modellen lærer av
-  const add = (list, g) => { for (let i = 0; i + 1 < list.length || i === 0 && list.length; i += BLK) { const b = list.slice(i, i + BLK); if (b.length < BLK / 2 && i) break; rows.push(b[0][0].map((_, j) => b.reduce((a, q) => a + q[0][j], 0) / b.length)); xs.push(b[0][1]); ys.push(b.reduce((a, q) => a + q[2], 0) / b.length); grp.push(typeof g === 'function' ? g(ys[ys.length - 1]) : g); } };
-  for (let i = 0; i < CAL.length; i++) {
-    const px = CAL[i][0] * W, py = CAL[i][1] * H, got = await look(px, py, tx('look') + ' · ' + (i + 1) + '/' + CAL.length);
-    if (run !== calRun) return;
-    lum.push(brightness()); add(got.map(f => [f, px, py]), i);
+  const run = ++calRun, base = baseOf(), full = !base; showOv(stopX());
+  const X = [], xs = [], ys = [], grp = [], kind = [], lum = [], cenR = []; const W = innerWidth, H = innerHeight; let g = 0;
+  // Snitt av noen bilder på rad: mindre kamerastøy i det modellen lærer av
+  const add = (list, k, id = () => 0, blk = BLK) => {
+    const g0 = g; let top = 0;
+    for (let i = 0; i < list.length; i += blk) { const b = list.slice(i, i + blk); if (b.length < blk / 2 && i) break; const m = j => b.reduce((a, q) => a + q[j], 0) / b.length, u = id(m(2)); X.push(b[0][0].map((_, j) => +(b.reduce((a, q) => a + q[0][j], 0) / b.length).toFixed(4))); xs.push(m(1)); ys.push(m(2)); grp.push(g0 + u); kind.push(k); top = Math.max(top, u); }
+    g = g0 + top + 1;
+  };
+  const total = CAL.length + (full ? CAL2.length + 3 * POSE.length : 0); let nr = 0, hit = 0;
+  const dots = async (pts, first) => { for (const [x, y] of pts) { const got = await look(x * W, y * H, tx('look') + ' · ' + (++nr) + '/' + total, 1200); if (run !== calRun) return; lum.push(brightness()); if (got.length) { hit++; if (first) cenR.push([15, 16, 17].map(j => median(got.map(f => f[j] * 10)))); } add(got.map(f => [f, x * W, y * H]), 'd'); } };
+  const sweep = async (x0, y0, x1, y1, ms, blk) => { const got = await pursue(x0 * W, y0 * H, x1 * W, y1 * H, ms, run); if (run === calRun) add(got, 's', y => Math.floor(y / H * 4), blk); };
+  const stop = () => run !== calRun;
+  await dots(CAL, true); if (stop()) return;
+  await sweep(.3, .1, .3, .92, 7000); if (stop()) return; await sweep(.7, .92, .7, .1, 7000); if (stop()) return;
+  if (full) {
+    await part('line', run); if (stop()) return;
+    for (const y of [.12, .27, .42, .57, .72, .87]) { await sweep(.08, y, .92, y, 3200, 10); if (stop()) return; }
+    for (const [k, h] of [['near', { d: 35 }], ['far', { d: 46 }], ['tilt', { ty: 2, p: .1 }]]) { await part(k, run, 6); if (stop()) return; Object.assign(simHead, h); await dots(POSE); Object.assign(simHead, { p: 0, y: 0, ty: 0, d: 40 }); if (stop()) return; }
+    await part('back', run, 7); if (stop()) return;
+    // Samme blikkpunkt mens hodet beveger seg: lærer modellen å skille hode og øyne
+    for (const [x, y, k] of [[.5, .3, 'nod'], [.5, .7, 'turn']]) { const got = await look(x * W, y * H, tx(k), 4500); if (stop()) return; add(got.map(f => [f, x * W, y * H]), 'h'); }
+    await dots(CAL2); if (stop()) return;
   }
-  let g = CAL.length;
-  for (const [x, a, b] of [[.3, .1, .92], [.7, .92, .1]]) {
-    const got = await pursue(x * W, a * H, b * H, 7000, run); if (run !== calRun) return;
-    const g0 = g; add(got.map(([f, y]) => [f, x * W, y]), y => g0 + Math.floor(y / H * 4)); g += 4;
-  }
-  // Samme blikkpunkt mens hodet beveger seg: lærer modellen å skille hode og øyne
-  for (const [x, y, k] of [[.5, .3, 'nod'], [.5, .7, 'turn']]) {
-    const got = await look(x * W, y * H, tx(k), 4500); if (run !== calRun) return;
-    add(got.map(f => [f, x * W, y * H]), g); g++;
-  }
-  if (new Set(grp.filter(v => v < CAL.length)).size < CAL.length - 2 || rows.length < 40) { dot.style.display = msg.style.display = 'none'; position(tx('few')); return; }
-  const cnt = {}; grp.forEach(v => cnt[v] = (cnt[v] || 0) + 1); const wt = grp.map(v => (v >= g - 2 ? 2 : 1) / cnt[v]);
-  // Test alle innstillinger med «la-ett-punkt-ut», og bruk snittet av de tre beste
-  const cand = [];
-  for (const set of [0, 1]) for (const lam of [0.0005, 0.003, 0.01, 0.05, 0.2]) {
-    const errs = [];
-    for (let q = 0; q < CAL.length; q++) {
-      const te = [], tr = [], yq = CAL[q][1] * H;
-      rows.forEach((r, i) => { if (grp[i] === q) te.push(i); else if (grp[i] < CAL.length || grp[i] >= g - 2 || Math.abs(ys[i] - yq) > .07 * H) tr.push(i); });
-      if (!te.length) continue;
-      const m = fit(tr.map(i => rows[i]), [tr.map(i => xs[i]), tr.map(i => ys[i])], lam, set, tr.map(i => wt[i])), pr = te.map(i => predict1(m, rows[i]));
-      errs.push(2 * Math.abs(median(pr.map(p => p[1])) - yq) + .5 * Math.abs(median(pr.map(p => p[0])) - CAL[q][0] * W));
-    }
-    cand.push({ set, lam, score: errs.reduce((a, v) => a + v, 0) / errs.length }); await wait(0);
+  if (hit < total - 3 || X.length < 30) { dot.style.display = msg.style.display = 'none'; position(tx('few')); return; }
+  msg.style.display = 'block'; dot.style.display = 'none'; msg.textContent = tx('calc'); msg.style.top = '45%'; await wait(60);
+  const cnt = {}; grp.forEach(v => cnt[v] = (cnt[v] || 0) + 1);
+  const D = { X, x: xs, y: ys, w: grp.map((v, i) => (kind[i] === 'h' ? 2 : 1) / cnt[v]) };
+  if (base) base.D.X.forEach((r, i) => { if (i % 2) return; D.X.push(r); D.x.push(base.D.x[i]); D.y.push(base.D.y[i]); D.w.push(base.D.w[i] * .8); grp.push(-1); kind.push('b'); });
+  // Prøver alle innstillinger på prikker modellen ikke har fått se, og bruker snittet av de tre beste
+  const dg = [...new Set(grp.filter((_, i) => kind[i] === 'd'))], nf = Math.min(7, dg.length), folds = Array.from({ length: nf }, (_, k) => dg.filter((_, i) => i % nf === k));
+  const spl = folds.map(fo => { const te = [], tr = [], yy = fo.map(q => ys[grp.indexOf(q)]); for (let i = 0; i < X.length; i++) if (fo.includes(grp[i])) te.push(i); else if (kind[i] !== 's' || yy.every(v => Math.abs(ys[i] - v) > .05 * H)) tr.push(i); return { fo, te, tr }; });
+  const cand = [], score = (c, pred) => { const e = []; for (const q of spl) { const P = pred(q); q.fo.forEach(v => { const ii = q.te.map((r, k) => [r, k]).filter(([r]) => grp[r] === v), r0 = ii[0][0]; e.push(2 * Math.abs(median(ii.map(([, k]) => P[k][1])) - ys[r0]) + .5 * Math.abs(median(ii.map(([, k]) => P[k][0])) - xs[r0])); }); } cand.push({ ...c, score: e.reduce((a, v) => a + v, 0) / e.length }); };
+  for (const set of [0, 1]) for (const lam of [.0005, .003, .01, .05, .2]) { score({ set, lam }, q => { const m = fit(q.tr.map(i => X[i]), [q.tr.map(i => xs[i]), q.tr.map(i => ys[i])], lam, set, q.tr.map(i => D.w[i])); return q.te.map(i => predict1(m, X[i])); }); await wait(0); }
+  for (const p of [0, 1, 3]) {
+    const zf = scaler(X, p), Z = X.map(zf);
+    for (const r of [0, .5, 2]) { const G = gram(Z, r), n = Z.length; for (const lam of [.003, .02, .1, .5]) { score({ p, r, lam }, q => { const m = ksolve(G, n, q.tr, [xs, ys], lam, D.w); return q.te.map(i => { const o = [...m.b]; q.tr.forEach((t, k) => { o[0] += G[i * n + t] * m.al[0][k]; o[1] += G[i * n + t] * m.al[1][k]; }); return o; }); }); await wait(0); if (stop()) return; } }
   }
   cand.sort((a, b) => a.score - b.score);
-  const M = { ms: [], ox: 0, oy: 0, sy: 1 };
-  for (const c of cand.slice(0, 3)) {
-    const m0 = fit(rows, [xs, ys], c.lam, c.set, wt), res = rows.map((r, i) => Math.abs(predict1(m0, r)[1] - ys[i])), lim = 4 * 1.4826 * median(res) + 4;
-    const ix = rows.map((_, i) => i).filter(i => res[i] < lim);
-    M.ms.push(fit(ix.map(i => rows[i]), [ix.map(i => xs[i]), ix.map(i => ys[i])], c.lam, c.set, ix.map(i => wt[i])));
-  }
-  M.open = median(rows.map(r => (r[4] + r[5]) / 2));
-  // treffsikkerhet på nye punkter
-  const vp = [];
-  for (let i = 0; i < VAL.length; i++) {
-    const px = VAL[i][0] * W, py = VAL[i][1] * H, got = await look(px, py, tx('lookV') + ' · ' + (i + 1) + '/' + VAL.length);
-    if (run !== calRun) return;
+  const strip = c => { const { score, ...o } = c; return o; };
+  const m0 = train(D, cand[0]), res = X.map((r, i) => Math.abs(predict1(m0, r)[1] - ys[i])), lim = 4 * 1.4826 * median(res) + .03 * H, ok = X.map((_, i) => i).filter(i => res[i] < lim);
+  const Df = { X: ok.map(i => X[i]), x: ok.map(i => Math.round(xs[i])), y: ok.map(i => Math.round(ys[i])), w: ok.map(i => +D.w[i].toFixed(3)) };
+  const mk = cf => build({ D: Df, cf: cf.map(strip), ox: 0, oy: 0, sy: 1 }), M = mk(cand.slice(0, 3)), O = mk(cand.filter(c => c.set != null).slice(0, 3)); // O = gammel metode, til sammenligning
+  M.open = median(ok.filter(i => kind[i] !== 'b').map(i => (X[i][4] + X[i][5]) / 2)); M.mode = mode(); M.full = full;
+  // Treffsikkerhet på nye punkter
+  await part('check', run, 5); if (stop()) return;
+  const vp = [], vo = [], vr = [], val = full ? VAL : VAL.slice(0, 7);
+  for (let i = 0; i < val.length; i++) {
+    const px = val[i][0] * W, py = val[i][1] * H, got = await look(px, py, tx('lookV') + ' · ' + (i + 1) + '/' + val.length);
+    if (stop()) return;
     if (got.length < 5) continue;
-    const pr = got.map(f => predict(M, f)); vp.push([median(pr.map(p => p[0])), median(pr.map(p => p[1])), px, py]);
+    const at = m => { const pr = got.map(f => predict(m, f)); return [median(pr.map(p => p[0])), median(pr.map(p => p[1])), px, py]; };
+    vp.push(at(M)); vo.push(at(O)); vr.push(...got);
   }
   dot.style.display = 'none'; msg.style.display = 'none';
+  // ærlig mål: hvert punkt sjekkes med justering laget av de ANDRE punktene
+  const off = vs => { const o = median(vs.map(v => v[3] - v[1])); return y => y + o; }, lin = vs => { const [q, o] = line(vs.map(v => v[1]), vs.map(v => v[3])); return y => q * y + o; };
+  const loo = (V, f) => V.reduce((a, v, i) => a + Math.abs(f(V.filter((_, k) => k !== i))(v[1]) - v[3]), 0) / V.length;
   if (vp.length >= 5) {
-    // ærlig mål: hvert punkt sjekkes med justering laget av de ANDRE punktene
-    const loo = f => vp.reduce((a, v, i) => a + Math.abs(f(vp.filter((_, k) => k !== i))(v[1]) - v[3]), 0) / vp.length;
-    const off = vs => { const o = median(vs.map(v => v[3] - v[1])); return y => y + o; };
-    const lin = vs => { const [s, o] = line(vs.map(v => v[1]), vs.map(v => v[3])); return y => s * y + o; };
-    const e0 = loo(off), e1 = loo(lin); M.ox = median(vp.map(v => v[2] - v[0]));
+    const e0 = loo(vp, off), e1 = loo(vp, lin); M.ox = median(vp.map(v => v[2] - v[0]));
     if (e1 < e0 * .85) { [M.sy, M.oy] = line(vp.map(v => v[1]), vp.map(v => v[3])); M.err = e1; } else { M.oy = median(vp.map(v => v[3] - v[1])); M.err = e0; }
     M.err *= 1.3; // små hodebevegelser under lesing gjør bommen litt større enn i testen
+    M.old = 1.3 * Math.min(loo(vo, off), loo(vo, lin));
+    posRef = [15, 16, 17].map(j => median(vr.map(f => f[j]))); movedSince = 0;
   } else M.err = 999;
-  const cen = []; for (let q = 0; q < CAL.length; q++) { const r = rows.filter((_, i) => grp[i] === q); if (r.length) cen.push([15, 16, 17].map(j => median(r.map(f => f[j] * 10)))); }
-  const span = j => Math.max(...cen.map(c => c[j])) - Math.min(...cen.map(c => c[j]));
-  M.info = { light: median(lum), dist: Math.abs(median(cen.map(c => c[2]))), head: Math.max(span(0), span(1)) };
-  M.w0 = W; M.trust = .6; model = M; A.store.set('eyeModel3', M); resetFilters();
+  const span = j => Math.max(...cenR.map(c => c[j])) - Math.min(...cenR.map(c => c[j]));
+  M.info = { light: median(lum), dist: Math.abs(median(cenR.map(c => c[2]))), head: Math.max(span(0), span(1)) };
+  M.w0 = W; M.trust = .6; model = M; saveM(); resetFilters();
   result();
 }
 function resetFilters() { fx = new OneEuro(0.5, 0.004); fy = new OneEuro(0.5, 0.004); gs = null; hist = []; }
@@ -476,14 +557,14 @@ function result(view) {
   const checks = chk(I.light >= 60 && I.light <= 225, c.light, I.light < 60 ? c.lightLow : I.light > 225 ? c.lightHigh : c.lightOk) +
     chk(d5 >= 25 && d5 <= 45, c.dist, fill(d5 > 45 ? c.distFar : d5 < 25 ? c.distNear : c.distOk, { d: d5 })) +
     chk(I.head < 2.5, c.head, I.head < 2.5 ? c.headOk : fill(c.headMove, { d: Math.round(I.head) }));
-  const bad = qi === 3, b = (id, k, alt, o) => '<button class="btn' + (alt ? ' alt' : '') + '" id="' + id + '">' + esc(o ? fill(tx(k), o) : tx(k)) + '</button>';
+  const bad = qi === 3, short = !model.full && A.store.get('eyeBase', 0), b = (id, k, alt, o) => '<button class="btn' + (alt ? ' alt' : '') + '" id="' + id + '">' + esc(o ? fill(tx(k), o) : tx(k)) + '</button>';
   const acts = view ? b('eyeCont', 'cont') + b('calRedo', 'redo', 1) :
-    (bad ? b('calRedo', 'redo') : '') + b('go2', 'next2', bad) + (A.st.tested && A.store.get('res', null) ? b('go3', 'use2', 1, { w: Math.round(A.store.get('res').base) }) : '') + (bad ? '' : b('calRedo', 'redo', 1));
-  showOv(tag('tag1') + '<h1>' + esc(tx('resH')) + '</h1><div class="accBig">± ' + n1(ln) + ' ' + esc(tx('lines')) + '</div><p class="lead">' + esc(fill(tx('resWhat'), { n: n1(ln), cm })) + '</p>' +
+    (bad ? b('calRedo', 'redo') : '') + (short ? b('eyeRead', 'readGo', bad) : b('go2', 'next2', bad)) + (!short && A.st.tested && A.store.get('res', null) ? b('go3', 'use2', 1, { w: Math.round(A.store.get('res').base) }) : '') + (bad ? '' : b('calRedo', 'redo', 1));
+  showOv((model.full ? tag('tag1') : '') + '<h1>' + esc(tx('resH')) + '</h1><div class="accBig">± ' + n1(ln) + ' ' + esc(tx('lines')) + '</div><p class="lead">' + esc(fill(tx('resWhat'), { n: n1(ln), cm })) + '</p>' +
     '<div class="accPic" aria-hidden="true"><s style="top:' + (86 - z - 8) + 'px;height:' + (2 * z + 16) + 'px"></s>' + bars + '</div><p class="cap">' + esc(tx('pic')) + '</p>' +
     '<div class="accSc" aria-hidden="true"><u style="left:' + pos + '%"></u>' + tx('scale').map((t, i) => '<span' + (i === qi ? ' class="me"' : '') + '>' + esc(t) + '</span>').join('') + '</div>' +
     '<div class="good"><h3>' + esc(tx('qH')) + '</h3><p style="margin:0 0 8px">' + esc(tx('q')[qi][1]) + '</p><p style="margin:0;color:var(--soft);font-size:15px">' + esc(tx('bestP')) + '</p></div>' +
-    '<h3 style="margin:0 0 4px;font-size:17px">' + esc(tx('chkH')) + '</h3><ul class="qs" style="font-size:15px;margin-bottom:22px">' + checks + '</ul><div class="acts">' + acts + '</div>');
+    '<h3 style="margin:0 0 4px;font-size:17px">' + esc(tx('chkH')) + '</h3><ul class="qs" style="font-size:15px;margin-bottom:22px">' + checks + '</ul><div class="acts">' + acts + b('calCopy', 'copy', 1) + '</div>');
 }
 
 /* ---------------- test 2: lesefart (bruker lesetesten i Pace) ---------------- */
@@ -503,7 +584,7 @@ async function quick(run) {
   shift(s, pr.reduce((a, p) => a + p[2] - s * p[1], 0) / pr.length); model.ox += W / 2 - median(pr.map(p => p[0]));
   quickPts = pr.map(p => [s * p[1] + pr.reduce((a, q) => a + q[2] - s * q[1], 0) / pr.length, p[2]]);
   posRef = [15, 16, 17].map(j => median(ref.map(f => f[j]))); movedSince = 0;
-  A.store.set('eyeModel3', model); resetFilters(); return true;
+  saveM(); resetFilters(); return true;
 }
 let quickPts = [], posRef = null, movedSince = 0;
 function shift(s, o) { model.sy *= s; model.oy = model.oy * s + o; }
@@ -531,7 +612,8 @@ function analyse(smp, top, h, lh, T, err) {
   const s = []; for (let a = 0; a < T; a += .4) { const w = smp.filter(q => q[0] >= a && q[0] < a + .4).map(q => q[1]); if (w.length > 2) s.push([a + .2, median(w)]); }
   if (s.length < 12) return { r: 0, Te: T, back: null, s: 1, o: 0 };
   const ex = s.map(q => top + lh / 2 + (h - lh) * q[0] / T);
-  let [k, o] = line(s.map(q => q[1]), ex);
+  // regn blikk ut fra tekst (ikke omvendt), ellers ser støy ut som feil skala
+  const [k0, o0] = line(ex, s.map(q => q[1])); let k = k0 > .3 ? 1 / k0 : 1, o = k0 > .3 ? -o0 / k0 : 0;
   // tilbakeblikk skal ikke telle som dårlig sporing: mål sammenhengen uten de få punktene som hopper
   const rs = s.map((q, i) => Math.abs(k * q[1] + o - ex[i])), lm = Math.max(2 * lh, 3 * 1.4826 * median(rs)), inn = s.map((_, i) => i).filter(i => rs[i] < lm);
   const r = inn.length > s.length * .7 ? pearson(inn.map(i => s[i][1]), inn.map(i => ex[i])) : pearson(s.map(q => q[1]), ex); const k2 = Math.max(.75, Math.min(1.33, k)); if (k2 !== k) o = median(s.map((q, i) => ex[i] - k2 * q[1])); k = k2;
@@ -549,7 +631,7 @@ function endT3() {
   // Lesingen finjusterer øyestyringen, men bare hvis de tre prikkene ikke blir dårligere
   if (a.r > .7 && quickPts.length) { const e = f => quickPts.reduce((q, p) => q + Math.abs(f(p[0]) - p[1]), 0) / quickPts.length, ks = 1 + .5 * (a.s - 1), mid = innerHeight / 2, ko = .5 * (a.s * mid + a.o - mid) + mid - ks * mid; if (e(y => ks * y + ko) < e(y => y) + 4) { shift(ks, ko); a.tuned = true; } }
   const hx = sv ? sv.hx : .6, ew = Math.max(70, Math.min(450, (n + h * hx) * 60 / a.Te)), base = sv ? sv.base : ew, memF = sv ? sv.memF : .95, avg = (base + ew) / 2;
-  model.trust = Math.max(.25, Math.min(1, (a.r - .35) / .5)); A.store.set('eyeModel3', model);
+  model.trust = Math.max(.25, Math.min(1, (a.r - .35) / .5)); saveM();
   A.st.hx = hx; A.st.wpm = Math.max(60, avg * memF * .9); A.st.tested = true; A.store.set('eyeBase', A.st.wpm); A.save(); A.st.p = 0; A.render(); resetFilters();
   const d = ew / base, sec = Math.round(a.Te), cmp = !sv ? tx('r3NoCmp') : fill(tx('r3Cmp')[d > 1.12 ? 1 : d < .89 ? 2 : 0], { b: Math.round(base) }), fo = tx('fol').find(q => a.r < q[0]);
   showOv(tag('tag3') + '<h1>' + esc(tx('r3H')) + '</h1>' + rx(Math.round(ew), tx('r3Speed'), fill(tx('r3SpeedP'), { t: sec + ' s', n }) + cmp) +
@@ -565,11 +647,11 @@ let lastA = null;
 // Teksten følger øynene: (1) farten øynene går nedover i teksten, (2) hvor på skjermen du leser.
 let gs = null, hist = [], fv = 1, onFor = 0, lastTop = null;
 E.speed = (dt, tv) => {
-  const r = A.read.getBoundingClientRect(), H = r.height, tr = model?.trust ?? .6; onFor += dt;
+  const r = A.read.getBoundingClientRect(), H = r.height, walk = mode() === 'walk', tr = (model?.trust ?? .6) * (walk ? .7 : 1); onFor += dt; // går du, skjelver bildet mer: litt roligere styring
   const ramp = Math.min(1, .8 + onFor * .2 / 15);
   if (!gaze || !model) return tv * ramp;
   const y = gaze.y - r.top, top = A.read.scrollTop, now = performance.now() / 1000;
-  gs = gs == null ? y : gs + (y - gs) * Math.min(1, dt / 1);
+  gs = gs == null ? y : gs + (y - gs) * Math.min(1, dt / (walk ? 1.8 : 1));
   if (lastTop != null && Math.abs(top - lastTop) > 60) hist = []; lastTop = top; // du scrollet selv
   if (!hist.length || now - hist[hist.length - 1][0] > .25) { hist.push([now, top + y]); while (now - hist[0][0] > 16) hist.shift(); }
   if (now - hist[0][0] > 9 && hist.length > 20) { const [v] = line(hist.map(q => q[0] - now), hist.map(q => q[1])); fv += (Math.max(.5, Math.min(1.4, v / tv)) - fv) * Math.min(1, dt / 14) * tr; }
@@ -588,10 +670,10 @@ function holdLogic(now) {
   else if (closed(feat)) reason = 'closed';
   else if (gaze && (gaze.y < r.top - 90 - mg || gaze.y > r.bottom + 90 + mg || gaze.x < -120 - mg || gaze.x > innerWidth + 120 + mg)) reason = 'away';
   // har du flyttet deg mer enn ca. 5 cm siden sist justering?
-  if (posRef && feat && [15, 16, 17].some((j, i) => Math.abs(feat[j] - posRef[i]) > .5)) { if (!movedSince) movedSince = now; } else movedSince = 0;
+  if (posRef && feat && [15, 16, 17].some((j, i) => Math.abs(feat[j] - posRef[i]) > (mode() === 'sit' ? .5 : 1))) { if (!movedSince) movedSince = now; } else movedSince = 0;
   if (reason) { goodSince = 0; if (!badSince) badSince = now; }
   else { badSince = 0; if (!goodSince) goodSince = now; }
-  const limit = reason === 'closed' ? 1300 : reason === 'away' ? 1500 : 900;
+  const limit = reason === 'closed' ? 1300 : reason === 'away' ? (mode() === 'walk' ? 700 : 1500) : mode() === 'walk' ? 500 : 900;
   if (!E.hold && reason && now - badSince > limit) {
     E.hold = true; holdReason = reason;
   } else if (E.hold && !reason && now - goodSince > 600) {
@@ -624,9 +706,9 @@ function turnOn() {
   hideOv(); E.on = true; E.hold = false; onFor = 0; fv = 1; resetFilters(); $('rw').classList.add('eye'); btn.setAttribute('aria-pressed', 'true'); updChip(true); wake(true);
   A.setPlaying(true);
 }
-function turnOff() {
+function turnOff(quiet) {
   const was = E.on; E.on = false; E.hold = false; $('rw').classList.remove('eye'); menu.classList.remove('on'); chip.classList.remove('on'); gDot.style.display = 'none';
-  btn.setAttribute('aria-pressed', 'false'); stopCam(); wake(false); A.save(); if (was) A.toast(tx('off'));
+  btn.setAttribute('aria-pressed', 'false'); stopCam(); wake(false); A.save(); if (was && quiet !== true) A.toast(tx('off'));
 }
 async function resumeSaved() { // har tatt testene før: start kamera, 3 prikker, så les
   const run = ++calRun; A.setPlaying(false);
@@ -640,14 +722,17 @@ async function resumeSaved() { // har tatt testene før: start kamera, 3 prikker
 
 btn.addEventListener('click', () => {
   if (E.on) { turnOff(); return; }
-  if (model && model.w0 === innerWidth && A.store.get('eyeBase', 0)) resumeSaved(); else intro();
+  startEye();
 });
+function startEye() { useMode(); if (model && A.store.get('eyeBase', 0)) resumeSaved(); else if (baseOf() && A.store.get('eyeBase', 0)) { intro(); begin(); } else intro(); }
+E.modeChanged = () => { if (E.on) { turnOff(true); startEye(); } };
 ov.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'eyeStart') begin();
   else if (b.id === 'eyeCancel' || b.id === 'calStop') { calRun++; sink = null; E.flow = null; hideOv(); if (E.on && b.id === 'calStop' && model) return; if (E.on) turnOff(); else stopCam(); }
   else if (b.id === 'calGo') calibrate();
   else if (b.id === 'calRedo') position();
+  else if (b.id === 'calCopy') { const I = model.info, lh = A.lineH(); navigator.clipboard?.writeText(['Pace', mode(), 'ny ' + (model.err / lh).toFixed(2), 'gammel ' + (model.old / lh).toFixed(2), 'linjer', 'lys ' + Math.round(I.light), 'avstand ' + Math.round(I.dist), 'hode ' + I.head.toFixed(1), 'skala ' + model.sy.toFixed(2), 'rader ' + model.D.X.length, JSON.stringify(model.cf), innerWidth + 'x' + innerHeight, cam.videoWidth + 'x' + cam.videoHeight, 'fart ' + Math.round(A.st.wpm)].join(' | ')).then(() => A.toast(tx('copied')), () => {}); }
   else if (b.id === 'eyeRead') turnOn();
   else if (b.id === 'go2') test2();
   else if (b.id === 'go3') test3();
@@ -669,5 +754,6 @@ menu.addEventListener('click', e => {
 document.addEventListener('click', e => { if (!e.target.closest('#eyeMenu,#eyeChip')) menu.classList.remove('on'); });
 document.addEventListener('visibilitychange', () => { if (!E.on) return; if (document.hidden) { E.hold = true; holdReason = 'away'; } else { wake(true); if (!SIM) cam.play().catch(() => {}); } });
 
+useMode();
 // testkrok
-if (SIM) window.__eyeSim = { set: (x, y) => simT = { x, y }, head: h => Object.assign(simHead, h), closed: v => simClosed = v, face: v => simFace = v, get model() { return model; }, get gaze() { return gaze; }, E, analyse, headOf: () => simHead };
+if (SIM) window.__eyeSim = { set: (x, y) => simT = { x, y }, head: h => Object.assign(simHead, h), closed: v => simClosed = v, face: v => simFace = v, get model() { return model; }, predict: f => predict(model, f), simFeatures, get gaze() { return gaze; }, E, analyse, headOf: () => simHead };

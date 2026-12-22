@@ -22,7 +22,7 @@ header{padding:10px max(16px,env(safe-area-inset-left)) 8px max(16px,env(safe-ar
 .brand{font:700 22px/1 Inter,sans-serif;letter-spacing:-.02em;color:var(--plum2);margin-right:auto}
 :root[data-pace=dark] .brand{color:light-dark(#5b2350,#e7b9dc)}
 .thm{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}.thm svg{width:20px;height:20px;fill:currentColor}
-.lang{display:flex;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.lang{flex:none;display:flex;border:1px solid var(--line);border-radius:22px;overflow:hidden}
 .lang button{border:0;background:none;min-width:44px;height:36px;font-weight:600;font-size:14px}
 .lang button[aria-pressed=true]{background:var(--plum);color:#fff}
 .row{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
@@ -36,7 +36,7 @@ select{height:40px;border:1px solid var(--line);border-radius:10px;background:va
 #guide::before{content:"";position:absolute;left:max(5px,calc(50% - 336px));top:18px;width:4px;height:38px;border-radius:2px;background:var(--plum2);opacity:.55}
 #rw.go:not(.eye) #guide{opacity:1}
 #read{overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#text{max-width:680px;margin:0 auto;padding:0 20px;font:19px/1.7 Literata,Georgia,serif}
+#text{max-width:680px;margin:0 auto;padding:0 20px;font:var(--fs,19px)/1.7 Literata,Georgia,serif}
 #text h2{font:600 30px/1.1 Literata,Georgia,serif;margin:0 0 6px}
 #text .meta{font:14px/1.4 Inter,sans-serif;color:var(--soft);margin:0 0 24px}
 .v{display:block;padding:3px 0}
@@ -90,6 +90,11 @@ footer{background:var(--plum);color:#fff;padding:10px 16px max(10px,env(safe-are
 .good h3{margin:0 0 6px;font-size:17px}.good ul{margin:0;padding-left:20px}.good li{margin:0 0 6px}
 @media (max-width:420px){.rx{grid-template-columns:78px 1fr}.rx b{font-size:26px}}
 .x{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px}
+.mode{display:grid;grid-template-columns:44px 1fr;gap:2px 14px;align-items:center;width:100%;text-align:left;padding:16px;margin:0 0 10px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.mode svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;grid-row:span 2;justify-self:center}
+.mode b{font-size:17px}.mode span{font-size:15px;color:var(--soft)}
+.mode[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}.mode[aria-pressed=true] span{color:#f0dbe9}
+#modeBtn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px}
 .warn{color:#b3261e;font-weight:600}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
@@ -98,6 +103,7 @@ footer{background:var(--plum);color:#fff;padding:10px 16px max(10px,env(safe-are
 <header>
   <div class="top">
     <div class="brand">Pace</div>
+    <button class="thm" id="modeBtn"></button>
     <button class="thm" id="thm" aria-label="Lys / mørk"></button>
     <div class="lang" role="group" aria-label="Language">
       <button id="lnNo" aria-pressed="true">NO</button><button id="lnEn" aria-pressed="false">EN</button>
@@ -127,6 +133,8 @@ footer{background:var(--plum);color:#fff;padding:10px 16px max(10px,env(safe-are
 <div id="toast" role="status"></div>
 <section class="sheet" id="test" aria-modal="true" role="dialog"><div class="in" id="testIn"></div></section>
 <section class="sheet" id="how" aria-modal="true" role="dialog"><button class="x" id="howX" aria-label="Lukk">✕</button><div class="in" id="howIn"></div></section>
+
+<section class="sheet" id="mode" aria-modal="true" role="dialog"><button class="x" id="modeX" aria-label="Lukk">✕</button><div class="in" id="modeIn"></div></section>
 
 <script>
 {
@@ -245,7 +253,7 @@ const st = {
   lang: store.get('lang', (navigator.language||'').slice(0,2)==='nb'||(navigator.language||'').slice(0,2)==='no'||(navigator.language||'').slice(0,2)==='nn' ? 'no' : 'en'),
   ch: store.get('ch',0), tr: store.get('tr','web'),
   wpm: store.get('tested',false)?store.get('wpm',150):150, hx: store.get('hx',0.6), tested: store.get('tested',false),
-  hard: false, p:0, playing:false
+  mode: store.get('mode','sit'), hard: false, p:0, playing:false
 };
 const hot = window.claude?.hot;
 const t = k => S[st.lang][k];
@@ -254,7 +262,7 @@ const t = k => S[st.lang][k];
 const read=$('read'), text=$('text'); let vEls=[], vCost=[];
 function lineY(){return Math.round(read.clientHeight*0.3)}
 function placeGuide(){const y=lineY()-10;$('guide').style.top=y+'px';read.style.setProperty('--ly',y+'px');}
-function verseSec(i){const [n,h]=vCost[i]||[1,0]; return (n + h*st.hx)*60/st.wpm + 0.25}
+function verseSec(i){const [n,h]=vCost[i]||[1,0]; return (n + h*st.hx)*60/(st.wpm*modeF()) + 0.25}
 function render(){
   const c=DATA.ch[st.ch], vs=c.t[st.tr];
   vCost=vs.map(cost);
@@ -274,7 +282,7 @@ function renderBanner(){
 function fmt(sec){const r=Math.round(sec/10)*10,m=Math.floor(r/60),s=r%60;return m+' min'+(s?' '+s+' s':'')}
 function remaining(){let s=0;const i=Math.floor(st.p);for(let k=i;k<vEls.length;k++)s+=verseSec(k);s-=(st.p-i)*verseSec(i)||0;return Math.max(0,s)}
 function renderStat(){
-  $('stat').innerHTML='<span><b>'+Math.round(st.wpm)+'</b> '+esc(t('wpm'))+'</span><span>'+esc(fmt(remaining()))+' '+esc(t('left'))+'</span>';
+  $('stat').innerHTML='<span><b>'+Math.round(st.wpm*modeF())+'</b> '+esc(t('wpm'))+'</span><span>'+esc(fmt(remaining()))+' '+esc(t('left'))+'</span>';
 }
 function setPlayIcon(){
   $('rw').classList.toggle('go',st.playing);
@@ -337,6 +345,33 @@ function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clear
 function save(){store.set('wpm',st.wpm);store.set('hx',st.hx);store.set('tested',st.tested);store.set('ch',st.ch);store.set('tr',st.tr);store.set('lang',st.lang);hot?.snapshot?.(()=>({p:st.p}));}
 function toggle(){ if(st.p>=vEls.length-0.01){st.p=0;place();} st.playing=!st.playing; vel=0; lastNow=-1; setPlayIcon(); if(!st.playing) toast(t('paused')); }
 
+/* ---------- lesestilling ---------- */
+const MT={no:{h:'Hvordan leser du nå?',p:'Pace tilpasser teksten, farten og øyestyringen til stillingen din.',btn:'Lesestilling',on:'Stilling: ',m:{sit:['Sitter','Telefonen står støttet mot noe. Vanlig tekst og fart.'],lie:['Ligger','Litt større tekst. Mister du telefonen, stopper teksten.'],walk:['Går','Stor tekst. Går roligere når du er i bevegelse, og vanlig når du stopper.']},eye:'Med øyestyring lærer du Pace hver stilling én gang (ca. 1 minutt). Går du og ser opp, stopper teksten.',safe:'Se opp når du går, og legg bort telefonen ved vei og trapper.',drop:'Pause: telefonen fikk et støt'},
+ en:{h:'How are you reading now?',p:'Pace adapts the text, the speed and the eye control to your position.',btn:'Reading position',on:'Position: ',m:{sit:['Sitting','The phone is leaning against something. Normal text and speed.'],lie:['Lying down','Slightly larger text. If you drop the phone, the text stops.'],walk:['Walking','Large text. Calmer while you move, normal when you stop.']},eye:'With eye control you teach Pace each position once (about 1 minute). If you look up while walking, the text stops.',safe:'Look up when you walk, and put the phone away near roads and stairs.',drop:'Paused: the phone was bumped'}};
+const MI={sit:'<circle cx="9" cy="4.5" r="2.5"/><path d="M9 10v6h7v5M9 12h5M5 8v12"/>',lie:'<circle cx="5" cy="13" r="2.5"/><path d="M10 14h11M2 19h20M12 14l3-5h3"/>',walk:'<circle cx="13" cy="4" r="2.3"/><path d="M13 9l-2 6 4 3v4M11 15l-2 3-3 3M13 9l-4 2-1 3M13 9l3 3 3 1"/>'};
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+MI[k]+'</svg>';
+let shake=0,moveK=0,gAvg=null; // shake: hvor mye telefonen rister (m/s²), moveK: 0 i ro, 1 i bevegelse
+function modeF(){return st.mode==='lie'?.95:st.mode==='walk'?1-.18*moveK:1}
+function onMotion(e){
+  const a=e.accelerationIncludingGravity; if(!a||a.x==null) return;
+  const g=Math.hypot(a.x,a.y,a.z); gAvg=gAvg==null?g:gAvg+(g-gAvg)*.05; const d=Math.abs(g-gAvg);
+  shake+=(d-shake)*.03;
+  moveK=Math.max(0,Math.min(1,moveK+(shake>.7?.012:-.012)));
+  if(st.mode==='lie'&&st.playing&&d>18){st.playing=false;setPlayIcon();toast(MT[st.lang].drop);}
+}
+let motionOn=false;
+async function motion(){ // iPhone spør om lov til bevegelsessensoren, og bare rett etter et trykk
+  if(motionOn||st.mode==='sit') return;
+  try{const D=window.DeviceMotionEvent; if(!D) return; if(D.requestPermission&&await D.requestPermission()!=='granted') return; addEventListener('devicemotion',onMotion); motionOn=true;}catch(e){}
+}
+function applyMode(){document.documentElement.style.setProperty('--fs',{sit:19,lie:21,walk:26}[st.mode]+'px');$('modeBtn').innerHTML=icon(st.mode);$('modeBtn').setAttribute('aria-label',MT[st.lang].btn+': '+MT[st.lang].m[st.mode][0]);}
+let wasPlaying=false;
+function openMode(){wasPlaying=st.playing;st.playing=false;setPlayIcon();const M=MT[st.lang];$('modeIn').innerHTML='<h1 style="padding-right:50px">'+esc(M.h)+'</h1><p class="lead">'+esc(M.p)+'</p>'+Object.keys(M.m).map(k=>'<button class="mode" data-m="'+k+'" aria-pressed="'+(k===st.mode)+'">'+icon(k)+'<b>'+esc(M.m[k][0])+'</b><span>'+esc(M.m[k][1])+'</span></button>').join('')+'<p style="font-size:15px;color:var(--soft)">'+(window.paceEye?esc(M.eye)+' ':'')+esc(M.safe)+'</p>';$('mode').classList.add('on');}
+function closeMode(){$('mode').classList.remove('on');if(wasPlaying){st.playing=true;vel=0;lastNow=-1;setPlayIcon();}}
+$('modeBtn').addEventListener('click',openMode); $('modeX').addEventListener('click',closeMode);
+$('modeIn').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;const ch=b.dataset.m!==st.mode;st.mode=b.dataset.m;store.set('mode',st.mode);shake=moveK=0;motion();applyMode();const p=st.p;render();st.p=p;place();closeMode();toast(MT[st.lang].on+MT[st.lang].m[st.mode][0]);if(ch)window.paceEye?.modeChanged?.();});
+$('play').addEventListener('click',motion);
+
 /* ---------- theme ---------- */
 const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4.2 5.6l1.4-1.4 2.8 2.8-1.4 1.4zM15.6 17l1.4-1.4 2.8 2.8-1.4 1.4zM4.2 18.4l2.8-2.8 1.4 1.4-2.8 2.8zM15.6 7l2.8-2.8 1.4 1.4-2.8 2.8z"/></svg>';
 const MOON='<svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg>';
@@ -353,7 +388,7 @@ function renderHead(){
   $('trans').innerHTML=['web','kjv','dr'].map(k=>'<button class="chip" data-t="'+k+'" aria-pressed="'+(k===st.tr)+'">'+esc(t('trans')[k])+'<small>'+esc(t('transSub')[k])+'</small></button>').join('');
   $('tst').textContent=t('testBtn'); $('info').textContent=t('howBtn');
   $('slow').setAttribute('aria-label',t('slower')); $('fast').setAttribute('aria-label',t('faster'));
-  setPlayIcon(); applyTheme();
+  setPlayIcon(); applyTheme(); applyMode();
 }
 
 /* ---------- test ---------- */
@@ -443,7 +478,7 @@ read.addEventListener('click',e=>{
   if(window.getSelection&&String(window.getSelection())) return;
   toggle();
 });
-addEventListener('keydown',e=>{ if($('test').classList.contains('on')||$('how').classList.contains('on')){ if(e.key==='Escape'){closeTest();$('how').classList.remove('on');} return;} if(e.key===' '&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();toggle();} });
+addEventListener('keydown',e=>{ if(['test','how','mode'].some(k=>$(k).classList.contains('on'))){ if(e.key==='Escape'){closeTest();$('how').classList.remove('on');if($('mode').classList.contains('on'))closeMode();} return;} if(e.key===' '&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();toggle();} });
 let rz; const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{$('pad').style.height=Math.round(read.clientHeight*0.7)+'px';placeGuide();place();},60)}); ro.observe(read);
 
 window.PaceAPI={openTest,cost,render,st,read,lineY,toast,save,renderStat,store,setPlaying(b){st.playing=b;vel=0;lastNow=-1;setPlayIcon();},lineH:()=>parseFloat(getComputedStyle(text).lineHeight)||32};
@@ -452,6 +487,6 @@ hot?.ready ? hot.ready(start) : start(hot?.data??{});
 document.fonts?.ready?.then(()=>place());
 }
 </script>
-<script type="module" src="eye.js?v=7"></script>
+<script type="module" src="eye.js?v=8"></script>
 </body>
 </html>
