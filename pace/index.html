@@ -94,7 +94,12 @@ footer{background:var(--plum);color:#fff;padding:10px 16px max(10px,env(safe-are
 .mode svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;grid-row:span 2;justify-self:center}
 .mode b{font-size:17px}.mode span{font-size:15px;color:var(--soft)}
 .mode[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}.mode[aria-pressed=true] span{color:#f0dbe9}
-#modeBtn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 16px;margin:0 0 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left;font-size:17px;font-weight:600}
+.mrow svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mrow .f{fill:currentColor;stroke:none}
+.mrow small{margin-left:auto;font-size:15px;font-weight:400;color:var(--soft)}
+.mh{font:600 15px Inter,sans-serif;color:var(--soft);margin:22px 0 8px}
+#menu2 .row{flex-wrap:wrap}#menu2 .chip,#menu2 .lang button{height:46px}#menu2 .lang{width:max-content}#menu2 .lang button{padding:0 22px;font-size:16px}
+#menuBtn{height:44px;padding:0 18px;font-weight:600;font-size:16px}#chap{height:44px;flex:0 1 auto;max-width:190px;text-overflow:ellipsis}
 .warn{color:#b3261e;font-weight:600}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
@@ -103,15 +108,8 @@ footer{background:var(--plum);color:#fff;padding:10px 16px max(10px,env(safe-are
 <header>
   <div class="top">
     <div class="brand">Pace</div>
-    <button class="thm" id="modeBtn"></button>
-    <button class="thm" id="thm" aria-label="Lys / mørk"></button>
-    <div class="lang" role="group" aria-label="Language">
-      <button id="lnNo" aria-pressed="true">NO</button><button id="lnEn" aria-pressed="false">EN</button>
-    </div>
-  </div>
-  <div class="row">
     <select id="chap" aria-label="Kapittel"></select>
-    <div class="row" id="trans" role="group"></div>
+    <button class="chip" id="menuBtn">Meny</button>
   </div>
 </header>
 <div id="rw"><main id="read" aria-live="off">
@@ -123,17 +121,24 @@ footer{background:var(--plum);color:#fff;padding:10px 16px max(10px,env(safe-are
 <footer>
   <div class="stat" id="stat"></div>
   <div class="ctl">
-    <button class="txt" id="tst" data-s="testBtn">Test</button>
     <button id="slow" aria-label="Saktere">−</button>
     <button id="play" aria-label="Start"></button>
     <button id="fast" aria-label="Raskere">+</button>
-    <button class="txt" id="info" data-s="howBtn">?</button>
   </div>
 </footer>
 <div id="toast" role="status"></div>
 <section class="sheet" id="test" aria-modal="true" role="dialog"><div class="in" id="testIn"></div></section>
 <section class="sheet" id="how" aria-modal="true" role="dialog"><button class="x" id="howX" aria-label="Lukk">✕</button><div class="in" id="howIn"></div></section>
 
+<section class="sheet" id="menu2" aria-modal="true" role="dialog"><button class="x" id="menuX" aria-label="Lukk">✕</button><div class="in">
+  <h1 id="menuH">Meny</h1>
+  <button class="mrow" id="modeBtn"></button>
+  <button class="mrow" id="tst"></button>
+  <button class="mrow" id="thm"></button>
+  <button class="mrow" id="info"></button>
+  <h2 class="mh" id="transH"></h2><div class="row" id="trans" role="group"></div>
+  <h2 class="mh" id="langH"></h2><div class="lang" role="group" aria-label="Language"><button id="lnNo" aria-pressed="true">Norsk</button><button id="lnEn" aria-pressed="false">English</button></div>
+</div></section>
 <section class="sheet" id="mode" aria-modal="true" role="dialog"><button class="x" id="modeX" aria-label="Lukk">✕</button><div class="in" id="modeIn"></div></section>
 
 <script>
@@ -277,6 +282,7 @@ function render(){
   renderBanner(); renderStat(); placeGuide(); place();
 }
 function renderBanner(){
+  if(window.paceEye?.start&&!st.tested){$('banner').innerHTML='<div><p>'+esc(window.paceEye.banner())+'</p><button class="btn" id="bTest">'+esc(t('bannerBtn'))+'</button></div>';return;}
   $('banner').innerHTML='<div><p>'+esc(st.tested?t('bannerDone').replace('{w}',Math.round(st.wpm)).replace('{h}',(1+st.hx).toFixed(1).replace('.',st.lang==='no'?',':'.')+'×'):t('banner'))+' '+esc(t('tapHint'))+'</p>'+(st.tested?(store.get('res',null)?'<button class="btn alt" id="bRes">'+esc(t('seeResBtn'))+'</button>':''):'<button class="btn" id="bTest">'+esc(t('bannerBtn'))+'</button>')+'</div>';
 }
 function fmt(sec){const r=Math.round(sec/10)*10,m=Math.floor(r/60),s=r%60;return m+' min'+(s?' '+s+' s':'')}
@@ -364,9 +370,12 @@ async function motion(){ // iPhone spør om lov til bevegelsessensoren, og bare 
   if(motionOn||st.mode==='sit') return;
   try{const D=window.DeviceMotionEvent; if(!D) return; if(D.requestPermission&&await D.requestPermission()!=='granted') return; addEventListener('devicemotion',onMotion); motionOn=true;}catch(e){}
 }
-function applyMode(){document.documentElement.style.setProperty('--fs',{sit:19,lie:21,walk:26}[st.mode]+'px');$('modeBtn').innerHTML=icon(st.mode);$('modeBtn').setAttribute('aria-label',MT[st.lang].btn+': '+MT[st.lang].m[st.mode][0]);}
+function applyMode(){document.documentElement.style.setProperty('--fs',{sit:19,lie:21,walk:26}[st.mode]+'px');$('modeBtn').innerHTML=icon(st.mode)+'<span>'+esc(MT[st.lang].btn)+'</span><small>'+esc(MT[st.lang].m[st.mode][0])+'</small>';}
 let wasPlaying=false;
-function openMode(){wasPlaying=st.playing;st.playing=false;setPlayIcon();const M=MT[st.lang];$('modeIn').innerHTML='<h1 style="padding-right:50px">'+esc(M.h)+'</h1><p class="lead">'+esc(M.p)+'</p>'+Object.keys(M.m).map(k=>'<button class="mode" data-m="'+k+'" aria-pressed="'+(k===st.mode)+'">'+icon(k)+'<b>'+esc(M.m[k][0])+'</b><span>'+esc(M.m[k][1])+'</span></button>').join('')+'<p style="font-size:15px;color:var(--soft)">'+(window.paceEye?esc(M.eye)+' ':'')+esc(M.safe)+'</p>';$('mode').classList.add('on');}
+function openMenu(){wasPlaying=st.playing;st.playing=false;setPlayIcon();$('menu2').classList.add('on');$('menu2').scrollTop=0;}
+function closeMenu(go){$('menu2').classList.remove('on');if(go&&wasPlaying){st.playing=true;vel=0;lastNow=-1;setPlayIcon();}}
+$('menuBtn').addEventListener('click',openMenu); $('menuX').addEventListener('click',()=>closeMenu(true));
+function openMode(){closeMenu();const M=MT[st.lang];$('modeIn').innerHTML='<h1 style="padding-right:50px">'+esc(M.h)+'</h1><p class="lead">'+esc(M.p)+'</p>'+Object.keys(M.m).map(k=>'<button class="mode" data-m="'+k+'" aria-pressed="'+(k===st.mode)+'">'+icon(k)+'<b>'+esc(M.m[k][0])+'</b><span>'+esc(M.m[k][1])+'</span></button>').join('')+'<p style="font-size:15px;color:var(--soft)">'+(window.paceEye?esc(M.eye)+' ':'')+esc(M.safe)+'</p>';$('mode').classList.add('on');}
 function closeMode(){$('mode').classList.remove('on');if(wasPlaying){st.playing=true;vel=0;lastNow=-1;setPlayIcon();}}
 $('modeBtn').addEventListener('click',openMode); $('modeX').addEventListener('click',closeMode);
 $('modeIn').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;const ch=b.dataset.m!==st.mode;st.mode=b.dataset.m;store.set('mode',st.mode);shake=moveK=0;motion();applyMode();const p=st.p;render();st.p=p;place();closeMode();toast(MT[st.lang].on+MT[st.lang].m[st.mode][0]);if(ch)window.paceEye?.modeChanged?.();});
@@ -376,7 +385,7 @@ $('play').addEventListener('click',motion);
 const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4.2 5.6l1.4-1.4 2.8 2.8-1.4 1.4zM15.6 17l1.4-1.4 2.8 2.8-1.4 1.4zM4.2 18.4l2.8-2.8 1.4 1.4-2.8 2.8zM15.6 7l2.8-2.8 1.4 1.4-2.8 2.8z"/></svg>';
 const MOON='<svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg>';
 let theme=store.get('theme','light');
-function applyTheme(){document.documentElement.dataset.pace=theme;$('thm').innerHTML=theme==='light'?MOON:SUN;$('thm').setAttribute('aria-label',st.lang==='no'?(theme==='light'?'Bytt til mørk':'Bytt til lys'):(theme==='light'?'Switch to dark':'Switch to light'));}
+function applyTheme(){document.documentElement.dataset.pace=theme;$('thm').innerHTML=(theme==='light'?MOON:SUN).replace('<svg','<svg class="f"')+'<span>'+(st.lang==='no'?(theme==='light'?'Mørk bakgrunn':'Lys bakgrunn'):(theme==='light'?'Dark background':'Light background'))+'</span>';}
 $('thm').addEventListener('click',()=>{theme=theme==='light'?'dark':'light';store.set('theme',theme);applyTheme();});
 
 /* ---------- header ---------- */
@@ -386,7 +395,10 @@ function renderHead(){
   $('chap').innerHTML=DATA.ch.map((c,i)=>'<option value="'+i+'"'+(i===st.ch?' selected':'')+'>'+esc(c[st.lang])+'</option>').join('');
   $('chap').setAttribute('aria-label',t('chapter'));
   $('trans').innerHTML=['web','kjv','dr'].map(k=>'<button class="chip" data-t="'+k+'" aria-pressed="'+(k===st.tr)+'">'+esc(t('trans')[k])+'<small>'+esc(t('transSub')[k])+'</small></button>').join('');
-  $('tst').textContent=t('testBtn'); $('info').textContent=t('howBtn');
+  const L=st.lang==='no', I=(d,x)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg><span>'+esc(x)+'</span>';
+  $('menuBtn').textContent=$('menuH').textContent=L?'Meny':'Menu'; $('transH').textContent=L?'Oversettelse':'Translation'; $('langH').textContent=L?'Språk':'Language';
+  $('tst').innerHTML=I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',L?'Ta lesetesten':'Take the reading test');
+  $('info').innerHTML=I('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',t('howH'));
   $('slow').setAttribute('aria-label',t('slower')); $('fast').setAttribute('aria-label',t('faster'));
   setPlayIcon(); applyTheme(); applyMode();
 }
@@ -461,32 +473,32 @@ $('test').addEventListener('click',e=>{
 /* ---------- how ---------- */
 function openHow(){$('howIn').innerHTML='<h1>'+esc(t('howH'))+'</h1><ol class="how">'+t('how').map(x=>'<li>'+x+'</li>').join('')+'</ol><p style="font-size:13px;color:var(--soft)">'+esc(t('note'))+'</p>';$('how').classList.add('on');}
 $('howX').addEventListener('click',()=>$('how').classList.remove('on'));
-$('info').addEventListener('click',openHow);
+$('info').addEventListener('click',()=>{closeMenu();openHow();});
 
 /* ---------- events ---------- */
 $('play').addEventListener('click',toggle);
 $('slow').addEventListener('click',()=>{st.wpm=Math.max(60,st.wpm*0.95);save();renderStat();toast(Math.round(st.wpm)+' '+t('wpm'));});
 $('fast').addEventListener('click',()=>{st.wpm=Math.min(600,st.wpm*1.05);save();renderStat();toast(Math.round(st.wpm)+' '+t('wpm'));});
-$('tst').addEventListener('click',openTest);
+$('tst').addEventListener('click',()=>{closeMenu();openTest();});
 $('lnNo').addEventListener('click',()=>{st.lang='no';save();renderHead();render();});
 $('lnEn').addEventListener('click',()=>{st.lang='en';save();renderHead();render();});
 $('chap').addEventListener('change',e=>{st.ch=+e.target.value;st.p=0;st.playing=false;save();render();setPlayIcon();});
-$('trans').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.tr=b.dataset.t;save();renderHead();render();});
+$('trans').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.tr=b.dataset.t;save();renderHead();render();closeMenu(true);});
 read.addEventListener('click',e=>{
   const b=e.target.closest('button');
-  if(b){ if(b.id==='bTest')openTest(); else if(b.id==='bRes'){st.playing=false;setPlayIcon();T=Object.assign({step:5},store.get('res',{}));$('test').classList.add('on');drawTest();} else if(b.id==='nextCh'){st.ch=(st.ch+1)%DATA.ch.length;st.p=0;save();renderHead();render();st.playing=true;lastNow=-1;setPlayIcon();} else if(b.id==='againCh'){st.p=0;place();st.playing=true;lastNow=-1;setPlayIcon();} else if(b.id==='hardT'){st.hard=!st.hard;render();} return; }
+  if(b){ if(b.id==='bTest')(window.paceEye?.start||openTest)(); else if(b.id==='bRes'){st.playing=false;setPlayIcon();T=Object.assign({step:5},store.get('res',{}));$('test').classList.add('on');drawTest();} else if(b.id==='nextCh'){st.ch=(st.ch+1)%DATA.ch.length;st.p=0;save();renderHead();render();st.playing=true;lastNow=-1;setPlayIcon();} else if(b.id==='againCh'){st.p=0;place();st.playing=true;lastNow=-1;setPlayIcon();} else if(b.id==='hardT'){st.hard=!st.hard;render();} return; }
   if(window.getSelection&&String(window.getSelection())) return;
   toggle();
 });
-addEventListener('keydown',e=>{ if(['test','how','mode'].some(k=>$(k).classList.contains('on'))){ if(e.key==='Escape'){closeTest();$('how').classList.remove('on');if($('mode').classList.contains('on'))closeMode();} return;} if(e.key===' '&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();toggle();} });
+addEventListener('keydown',e=>{ if(['test','how','mode','menu2'].some(k=>$(k).classList.contains('on'))){ if(e.key==='Escape'){closeTest();$('how').classList.remove('on');if($('mode').classList.contains('on'))closeMode();if($('menu2').classList.contains('on'))closeMenu(true);} return;} if(e.key===' '&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();toggle();} });
 let rz; const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{$('pad').style.height=Math.round(read.clientHeight*0.7)+'px';placeGuide();place();},60)}); ro.observe(read);
 
-window.PaceAPI={openTest,cost,render,st,read,lineY,toast,save,renderStat,store,setPlaying(b){st.playing=b;vel=0;lastNow=-1;setPlayIcon();},lineH:()=>parseFloat(getComputedStyle(text).lineHeight)||32};
+window.PaceAPI={closeMenu,renderBanner,openTest,cost,render,st,read,lineY,toast,save,renderStat,store,setPlaying(b){st.playing=b;vel=0;lastNow=-1;setPlayIcon();},lineH:()=>parseFloat(getComputedStyle(text).lineHeight)||32};
 function start(d){ if(d&&typeof d.p==='number') st.p=d.p; renderHead(); render(); requestAnimationFrame(tick); }
 hot?.ready ? hot.ready(start) : start(hot?.data??{});
 document.fonts?.ready?.then(()=>place());
 }
 </script>
-<script type="module" src="eye.js?v=8"></script>
+<script type="module" src="eye.js?v=9"></script>
 </body>
 </html>

@@ -9,12 +9,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 
 const TX = {
  no: {
-  btn: 'Øyestyring', introH: 'Finn din måte å lese på',
+  btn: 'Øyestyring', isOn: 'På', isOff: 'Av', skip: 'Hopp over, bare les', banner: 'Teksten kan følge øynene dine. Testene tar ca. 8 minutter, og du gjør dem én gang.', noCam: 'Kameraet virker ikke i dette vinduet. Åpne lenken i Safari.', slowFace: 'Se rett inn i kameraet, med lys på ansiktet. Hold telefonen 30–40 cm unna.', introH: 'La teksten følge øynene dine',
   introP: 'Tre tester, ca. 8 minutter til sammen. Du gjør dem bare én gang. Etterpå følger teksten øynene dine i ditt tempo.',
   plan: [['Øyetest', 'Du ser på prikker, så Pace lærer akkurat dine øyne. Ca. 4 minutter, med små pauser.'], ['Lesefart', 'Du leser to korte tekster og svarer på spørsmål. Ca. 3 minutter.'], ['Les med øynene', 'Du leser én tekst mens kameraet følger med. Da ser Pace hvordan du faktisk leser.']],
   tips: ['Sett telefonen fast mot noe. Den må stå stille.', 'Ha lys på ansiktet, ikke sterkt lys bak deg.', 'Ca. 30–40 cm fra ansiktet.', 'Finn stillingen du skal lese i før du starter.'],
   privacy: 'Kameraet brukes bare her på telefonen. Ingen bilder lagres eller sendes.',
-  start: 'Start kamera', cancel: 'Avbryt', loading: 'Laster øyesporing… (ca. 19 MB første gang)',
+  start: 'Start øyetesten', cancel: 'Avbryt', loading: 'Laster øyesporing… (ca. 19 MB første gang)',
   camErr: 'Fikk ikke tilgang til kameraet. Sjekk at du tillot kamera for denne siden i Safari (aA-menyen › Nettstedinnstillinger › Kamera).',
   loadErr: 'Klarte ikke å laste øyesporingen. Sjekk nettet og prøv igjen.',
   tag1: 'Test 1 av 3: øyetest', tag3: 'Test 3 av 3: les med øynene',
@@ -24,7 +24,7 @@ const TX = {
   modeP: { sit: 'Sett telefonen slik du skal lese. Ansiktet skal være midt i bildet.', lie: 'Legg deg slik du pleier å lese, og hold telefonen som vanlig. Støtt gjerne armene. Slå på rotasjonslåsen hvis du ligger på siden.', walk: 'Stå stille nå, og hold telefonen slik du gjør når du går. Støtt albuene mot kroppen.' },
   modeShort: 'Pace kjenner øynene dine fra før. Denne korte testen (ca. 1 minutt) lærer den stillingen, og du trenger bare gjøre den én gang.',
   posH: 'Plasser telefonen', posP: 'Sett telefonen slik du skal lese. Ansiktet skal være midt i bildet.',
-  faceOk: 'Ansiktet er funnet', faceNo: 'Finner ikke ansiktet ennå', calGo: 'Start øyetesten',
+  faceOk: 'Ansiktet er funnet', faceNo: 'Finner ikke ansiktet ennå', calGo: 'Jeg er klar',
   look: 'Se på prikken', lookV: 'Se på prikken (sjekker treffsikkerhet)', follow: 'Følg prikken med øynene', lost: 'Finner ikke ansiktet, hold telefonen stille',
   nod: 'Fortsett å se på prikken, og nikk sakte litt opp og ned', turn: 'Fortsett å se på prikken, og flytt hodet litt rundt', few: 'Mistet ansiktet for ofte. Prøv igjen med mer lys på ansiktet.', camEnd: 'Kameraet ble stoppet',
   resH: 'Øyetesten er ferdig', lines: 'linjer',
@@ -52,12 +52,12 @@ const TX = {
   adj: 'Se på prikken', adjDone: 'Justert', adjFail: 'Fant ikke øynene, prøv igjen', off: 'Øyestyring av'
  },
  en: {
-  btn: 'Eye control', introH: 'Find the way you read',
+  btn: 'Eye control', isOn: 'On', isOff: 'Off', skip: 'Skip, just read', banner: 'The text can follow your eyes. The tests take about 8 minutes, and you do them once.', noCam: 'The camera does not work in this window. Open the link in Safari.', slowFace: 'Look straight at the camera, with light on your face. Hold the phone 30–40 cm away.', introH: 'Let the text follow your eyes',
   introP: 'Three tests, about 8 minutes in total. You only do them once. After that the text follows your eyes at your pace.',
   plan: [['Eye test', 'You look at dots so Pace learns your eyes. About 4 minutes, with short breaks.'], ['Reading speed', 'You read two short passages and answer questions. About 3 minutes.'], ['Read with your eyes', 'You read one passage while the camera follows. That shows Pace how you actually read.']],
   tips: ['Lean the phone against something. It has to stay still.', 'Light on your face, not a bright light behind you.', 'About 30–40 cm from your face.', 'Get into the position you will read in before you start.'],
   privacy: 'The camera is only used here on the phone. No images are saved or sent.',
-  start: 'Start camera', cancel: 'Cancel', loading: 'Loading eye tracking… (about 19 MB the first time)',
+  start: 'Start the eye test', cancel: 'Cancel', loading: 'Loading eye tracking… (about 19 MB the first time)',
   camErr: 'Could not access the camera. Check that you allowed the camera for this site in Safari (aA menu › Website Settings › Camera).',
   loadErr: 'Could not load eye tracking. Check your connection and try again.',
   tag1: 'Test 1 of 3: eye test', tag3: 'Test 3 of 3: read with your eyes',
@@ -67,7 +67,7 @@ const TX = {
   modeP: { sit: 'Set the phone the way you will read. Your face should be in the middle of the picture.', lie: 'Lie down the way you usually read and hold the phone as normal. Support your arms if you can. Turn on rotation lock if you lie on your side.', walk: 'Stand still for now, and hold the phone the way you do when you walk. Keep your elbows against your body.' },
   modeShort: 'Pace already knows your eyes. This short test (about 1 minute) teaches it this position, and you only need to do it once.',
   posH: 'Place the phone', posP: 'Set the phone the way you will read. Your face should be in the middle of the picture.',
-  faceOk: 'Face found', faceNo: 'No face found yet', calGo: 'Start the eye test',
+  faceOk: 'Face found', faceNo: 'No face found yet', calGo: 'I’m ready',
   look: 'Look at the dot', lookV: 'Look at the dot (checking accuracy)', follow: 'Follow the dot with your eyes', lost: 'Face lost, keep the phone still',
   nod: 'Keep looking at the dot and slowly nod a little up and down', turn: 'Keep looking at the dot and move your head around a little', few: 'Lost your face too often. Try again with more light on your face.', camEnd: 'The camera was stopped',
   resH: 'Eye test done', lines: 'lines',
@@ -100,11 +100,12 @@ const tx = k => TX[A.st.lang][k];
 /* ---------------- UI ---------------- */
 const css = document.createElement('style');
 css.textContent = `
-#eyeBtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
-#eyeBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 #eyeBtn[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
 #eyeCam{position:fixed;left:0;top:0;width:4px;height:3px;opacity:.01;pointer-events:none;z-index:-1}
-#eyeOv{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;overflow:hidden}
+#eyeOv{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#eyeOv .acts{position:sticky;bottom:0;margin:0 -20px -40px;padding:12px 20px max(16px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#eyeOv .big{width:100%;height:60px;border-radius:30px;font-size:19px}
+#eyeOv .link{border:0;background:none;width:100%;height:46px;font-size:16px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 #eyeOv.on{display:block}
 #eyeOv .in{position:relative;z-index:2}
 #eyePrev{display:block;width:min(240px,60vw);aspect-ratio:4/3;object-fit:cover;border-radius:16px;transform:scaleX(-1);background:#000;margin:0 0 14px;border:3px solid var(--line)}
@@ -144,8 +145,8 @@ document.head.appendChild(css);
 
 const EYE_SVG = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const btn = document.createElement('button');
-btn.id = 'eyeBtn'; btn.innerHTML = EYE_SVG; btn.setAttribute('aria-pressed', 'false');
-$('thm').before(btn);
+btn.id = 'eyeBtn'; btn.className = 'mrow'; btn.setAttribute('aria-pressed', 'false'); setLabels();
+$('modeBtn').before(btn);
 
 document.body.insertAdjacentHTML('beforeend',
  '<video id="eyeCam" playsinline muted autoplay></video>' +
@@ -154,7 +155,7 @@ document.body.insertAdjacentHTML('beforeend',
 $('rw').insertAdjacentHTML('beforeend', '<button id="eyeChip"><i></i><span></span></button><div id="eyeMenu"></div>');
 
 const cam = $('eyeCam'), ov = $('eyeOv'), inEl = $('eyeIn'), dot = $('eyeDot'), msg = $('eyeMsg'), chip = $('eyeChip'), menu = $('eyeMenu'), gDot = $('gazeDot');
-function setLabels() { btn.setAttribute('aria-label', tx('btn')); }
+function setLabels() { btn.innerHTML = EYE_SVG + '<span>' + esc(tx('btn')) + '</span><small>' + esc(tx(btn.getAttribute('aria-pressed') === 'true' ? 'isOn' : 'isOff')) + '</small>'; }
 setLabels();
 ['lnNo', 'lnEn'].forEach(id => $(id).addEventListener('click', () => { setLabels(); updChip(true); }));
 
@@ -349,12 +350,14 @@ function simEye(ix, iy, o, n) { // tegnet øye: mørk iris, hvitt øye, hud over
 }
 
 /* ---------------- kamera og løkke ---------------- */
+let gpu = true, posAt = 0, bad = 0;
+async function toCpu() { if (!gpu || SIM) return; gpu = false; const o = lm; lm = null; try { await loadLm(); } catch (e) { lm = o; } }
 async function loadLm() {
   if (lm || SIM) return;
   const fs = await FilesetResolver.forVisionTasks(new URL('./mp/wasm', import.meta.url).href);
   const opts = d => ({ baseOptions: { modelAssetPath: new URL('./mp/face_landmarker.task', import.meta.url).href, delegate: d }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
-  try { lm = await FaceLandmarker.createFromOptions(fs, opts('GPU')); }
-  catch (e) { lm = await FaceLandmarker.createFromOptions(fs, opts('CPU')); }
+  try { if (!gpu) throw 0; lm = await FaceLandmarker.createFromOptions(fs, opts('GPU')); }
+  catch (e) { gpu = false; lm = await FaceLandmarker.createFromOptions(fs, opts('CPU')); }
 }
 async function startCam() {
   if (SIM) { running = true; requestAnimationFrame(loop); return; }
@@ -375,9 +378,10 @@ function loop() {
     lastDet = now;
     let f = null;
     if (SIM) f = simFace ? simFeatures() : null;
-    else if (cam.readyState >= 2) {
+    else if (lm && cam.readyState >= 2) {
       const ts = Math.max(lastTs + 1, Math.round(now)); lastTs = ts;
-      try { f = features(lm.detectForVideo(cam, ts)); } catch (e) { f = null; }
+      try { f = features(lm.detectForVideo(cam, ts)); bad = 0; } catch (e) { f = null; if (++bad === 10) toCpu(); }
+      if (gpu && !f && !faceAt && posAt && now - posAt > 7000 && $('calGo')) toCpu();
     }
     onFrame(f, now);
   }
@@ -385,7 +389,7 @@ function loop() {
 }
 function onFrame(f, now) {
   feat = f; faceOk = !!f; if (f) faceAt = now;
-  const pv = $('eyePrev'); if (pv) { pv.classList.toggle('ok', faceOk); const st = $('eyeStat'); if (st) { st.className = 'eyeStat ' + (faceOk ? 'ok' : 'no'); st.textContent = faceOk ? '✓ ' + tx('faceOk') : tx('faceNo'); } const g = $('calGo'); if (g) g.disabled = !faceOk; }
+  const pv = $('eyePrev'); if (pv) { pv.classList.toggle('ok', faceOk); const st = $('eyeStat'); if (st) { st.className = 'eyeStat ' + (faceOk ? 'ok' : 'no'); st.textContent = faceOk ? '✓ ' + tx('faceOk') : now - posAt > 6000 ? tx('slowFace') : tx('faceNo'); } const g = $('calGo'); if (g) g.disabled = now - faceAt > 700 || !faceAt; }
   if (sink) sink(f, now);
   if (f && model && !closed(f)) {
     const [x, y] = predict(model, f);
@@ -412,19 +416,21 @@ const stopX = () => '<button class="x" id="calStop" style="position:fixed;z-inde
 
 function intro() {
   A.setPlaying(false);
-  showOv('<h1>' + esc(tx('introH')) + '</h1><p class="lead">' + esc(tx('introP')) + '</p>' + tx('plan').map((p, i) => '<div class="rx"><b>' + (i + 1) + '</b><div><h3>' + esc(p[0]) + '</h3><p>' + esc(p[1]) + '</p></div></div>').join('') + '<div class="good"><ul>' + tx('tips').slice(mode() === 'sit' ? 0 : 1).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div><p style="font-size:14px;color:var(--soft)">' + esc(tx('privacy')) + '</p><p class="warn" id="eyeErr" hidden></p><div class="acts"><button class="btn" id="eyeStart">' + esc(tx('start')) + '</button><button class="btn alt" id="eyeCancel">' + esc(tx('cancel')) + '</button></div>');
+  showOv('<h1>' + esc(tx('introH')) + '</h1><p class="lead" style="margin-bottom:14px">' + esc(tx('banner')) + '</p><ul style="margin:0 0 14px;padding-left:20px">' + tx('tips').slice(mode() === 'sit' ? 0 : 1, 3).map(t => '<li style="margin-bottom:6px">' + esc(t) + '</li>').join('') + '</ul><p style="font-size:14px;color:var(--soft);margin:0 0 14px">' + esc(tx('privacy')) + '</p><p class="warn" id="eyeErr" hidden></p><div class="acts" style="border:0"><button class="btn big" id="eyeStart">' + esc(tx('start')) + '</button><button class="link" id="eyeCancel">' + esc(tx('skip')) + '</button></div>');
 }
 async function begin() {
   const run = ++calRun;
   const b = $('eyeStart'), err = $('eyeErr'); b.disabled = true; b.textContent = tx('loading');
-  try { await loadLm(); } catch (e) { err.hidden = false; err.textContent = tx('loadErr'); b.disabled = false; b.textContent = tx('start'); return; }
-  try { await startCam(); } catch (e) { err.hidden = false; err.textContent = tx('camErr'); b.disabled = false; b.textContent = tx('start'); return; }
+  const fail = k => { stopCam(); if (run !== calRun) return; err.hidden = false; err.textContent = tx(k); b.disabled = false; b.textContent = tx('start'); err.scrollIntoView({ block: 'center' }); };
+  if (!SIM && !navigator.mediaDevices?.getUserMedia) return fail('noCam');
+  try { await startCam(); } catch (e) { return fail('camErr'); }
+  try { await loadLm(); } catch (e) { return fail('loadErr'); }
   if (run !== calRun) { stopCam(); return; }
   position();
 }
 function position(err) {
-  showOv((baseOf() ? '' : tag('tag1')) + '<h1>' + esc(tx('modeH')[mode()]) + '</h1><p class="lead">' + esc(tx('modeP')[mode()]) + '</p>' + (baseOf() ? '<p>' + esc(tx('modeShort')) + '</p>' : '') + (err ? '<p class="warn">' + esc(err) + '</p>' : '') + '<video id="eyePrev" playsinline muted autoplay></video><p class="eyeStat no" id="eyeStat">' + esc(tx('faceNo')) + '</p><div class="acts"><button class="btn" id="calGo" disabled>' + esc(tx('calGo')) + '</button><button class="btn alt" id="eyeCancel">' + esc(tx('cancel')) + '</button></div>');
-  const pv = $('eyePrev'); if (SIM) { pv.style.display = 'none'; } else { pv.srcObject = stream; pv.play().catch(() => {}); }
+  showOv((baseOf() ? '' : tag('tag1')) + '<h1>' + esc(tx('modeH')[mode()]) + '</h1><p class="lead">' + esc(tx('modeP')[mode()]) + '</p>' + (baseOf() ? '<p>' + esc(tx('modeShort')) + '</p>' : '') + (err ? '<p class="warn">' + esc(err) + '</p>' : '') + '<video id="eyePrev" playsinline muted autoplay></video><p class="eyeStat no" id="eyeStat">' + esc(tx('faceNo')) + '</p><div class="acts"><button class="btn big" id="calGo" disabled>' + esc(tx('calGo')) + '</button><button class="link" id="eyeCancel">' + esc(tx('cancel')) + '</button></div>');
+  posAt = performance.now(); const pv = $('eyePrev'); if (SIM) { pv.style.display = 'none'; } else { pv.srcObject = stream; pv.play().catch(() => {}); }
 }
 let calRun = 0;
 // Full test i en annen stilling fra før? Da holder det med en kort test her, bygget oppå den.
@@ -703,17 +709,17 @@ async function wake(on) { try { if (on && !wl) { wl = await navigator.wakeLock?.
 
 /* ---------------- på/av ---------------- */
 function turnOn() {
-  hideOv(); E.on = true; E.hold = false; onFor = 0; fv = 1; resetFilters(); $('rw').classList.add('eye'); btn.setAttribute('aria-pressed', 'true'); updChip(true); wake(true);
+  hideOv(); E.on = true; E.hold = false; onFor = 0; fv = 1; resetFilters(); $('rw').classList.add('eye'); btn.setAttribute('aria-pressed', 'true'); setLabels(); updChip(true); wake(true);
   A.setPlaying(true);
 }
 function turnOff(quiet) {
   const was = E.on; E.on = false; E.hold = false; $('rw').classList.remove('eye'); menu.classList.remove('on'); chip.classList.remove('on'); gDot.style.display = 'none';
-  btn.setAttribute('aria-pressed', 'false'); stopCam(); wake(false); A.save(); if (was && quiet !== true) A.toast(tx('off'));
+  btn.setAttribute('aria-pressed', 'false'); setLabels(); stopCam(); wake(false); A.save(); if (was && quiet !== true) A.toast(tx('off'));
 }
 async function resumeSaved() { // har tatt testene før: start kamera, 3 prikker, så les
   const run = ++calRun; A.setPlaying(false);
   showOv('<h1>' + esc(tx('btn')) + '</h1><p class="lead">' + esc(tx('loading')) + '</p>');
-  try { await loadLm(); await startCam(); } catch (e) { intro(); const er = $('eyeErr'); er.hidden = false; er.textContent = tx('camErr'); return; }
+  try { await startCam(); await loadLm(); } catch (e) { intro(); const er = $('eyeErr'); er.hidden = false; er.textContent = tx('camErr'); return; }
   if (run !== calRun) { stopCam(); return; }
   await wait(800); const ok = await quick(run); if (run !== calRun) return;
   if (!ok) { position(tx('few')); return; }
@@ -721,6 +727,7 @@ async function resumeSaved() { // har tatt testene før: start kamera, 3 prikker
 }
 
 btn.addEventListener('click', () => {
+  A.closeMenu();
   if (E.on) { turnOff(); return; }
   startEye();
 });
@@ -748,12 +755,14 @@ menu.addEventListener('click', e => {
   if (a === 'adj') adjust();
   else if (a === 'res') { A.setPlaying(false); result(true); }
   else if (a === 'dot') { showDot = !showDot; A.store.set('eyeDot', showDot); drawGaze(); }
-  else if (a === 'redo') { E.on = false; $('rw').classList.remove('eye'); chip.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); gDot.style.display = 'none'; A.setPlaying(false); position(); }
+  else if (a === 'redo') { E.on = false; $('rw').classList.remove('eye'); chip.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); setLabels(); gDot.style.display = 'none'; A.setPlaying(false); position(); }
   else if (a === 'off') turnOff();
 });
 document.addEventListener('click', e => { if (!e.target.closest('#eyeMenu,#eyeChip')) menu.classList.remove('on'); });
 document.addEventListener('visibilitychange', () => { if (!E.on) return; if (document.hidden) { E.hold = true; holdReason = 'away'; } else { wake(true); if (!SIM) cam.play().catch(() => {}); } });
 
 useMode();
+E.start = startEye; E.banner = () => tx('banner'); A.renderBanner();
+if (!A.store.get('eyeBase', 0)) intro(); // første gang: rett til én tydelig startknapp
 // testkrok
 if (SIM) window.__eyeSim = { set: (x, y) => simT = { x, y }, head: h => Object.assign(simHead, h), closed: v => simClosed = v, face: v => simFace = v, get model() { return model; }, predict: f => predict(model, f), simFeatures, get gaze() { return gaze; }, E, analyse, headOf: () => simHead };
