@@ -1,6 +1,7 @@
 // Pace øyestyring (beta). Frontkamera + MediaPipe Face Landmarker.
 // Alt kjører på enheten: ingen bilder lagres eller sendes noe sted.
 import { FaceLandmarker, FilesetResolver } from './mp/vision_bundle.mjs';
+import { LineTracker } from './track.js?v=10';
 
 const A = window.PaceAPI;
 const SIM = location.hash === '#sim';            // testmodus uten kamera
@@ -11,14 +12,15 @@ const TX = {
  no: {
   btn: 'Øyestyring', isOn: 'På', isOff: 'Av', skip: 'Hopp over, bare les', banner: 'Teksten kan følge øynene dine. Testene tar ca. 8 minutter, og du gjør dem én gang.', noCam: 'Kameraet virker ikke i dette vinduet. Åpne lenken i Safari.', slowFace: 'Se rett inn i kameraet, med lys på ansiktet. Hold telefonen 30–40 cm unna.', introH: 'La teksten følge øynene dine',
   introP: 'Tre tester, ca. 8 minutter til sammen. Du gjør dem bare én gang. Etterpå følger teksten øynene dine i ditt tempo.',
-  plan: [['Øyetest', 'Du ser på prikker, så Pace lærer akkurat dine øyne. Ca. 4 minutter, med små pauser.'], ['Lesefart', 'Du leser to korte tekster og svarer på spørsmål. Ca. 3 minutter.'], ['Les med øynene', 'Du leser én tekst mens kameraet følger med. Da ser Pace hvordan du faktisk leser.']],
+  plan: [['Øyetest', 'Du ser på prikker, så Pace lærer akkurat dine øyne. Ca. 4 minutter, med forklaring før hver del.'], ['Lesefart', 'Du leser to korte tekster og svarer på spørsmål. Ca. 3 minutter.'], ['Les med øynene', 'Du leser én tekst mens kameraet følger med. Da ser Pace hvordan du faktisk leser.']],
   tips: ['Sett telefonen fast mot noe. Den må stå stille.', 'Ha lys på ansiktet, ikke sterkt lys bak deg.', 'Ca. 30–40 cm fra ansiktet.', 'Finn stillingen du skal lese i før du starter.'],
   privacy: 'Kameraet brukes bare her på telefonen. Ingen bilder lagres eller sendes.',
   start: 'Start øyetesten', cancel: 'Avbryt', loading: 'Laster øyesporing… (ca. 19 MB første gang)',
   camErr: 'Fikk ikke tilgang til kameraet. Sjekk at du tillot kamera for denne siden i Safari (aA-menyen › Nettstedinnstillinger › Kamera).',
   loadErr: 'Klarte ikke å laste øyesporingen. Sjekk nettet og prøv igjen.',
   tag1: 'Test 1 av 3: øyetest', tag3: 'Test 3 av 3: les med øynene',
-  parts: { line: ['Nå kommer linjer', 'Følg prikken bortover, som når du leser.'], near: ['Kom litt nærmere', 'Flytt hodet ca. 5 cm nærmere skjermen og bli der.'], far: ['Gå litt lenger unna', 'Flytt hodet ca. 5 cm lenger unna enn du pleier, og bli der.'], tilt: ['Senk hodet litt', 'Flytt hodet litt ned eller til siden, og bli der.'], back: ['Tilbake til vanlig stilling', 'Sett deg slik du skal lese. Blunk litt og hvil øynene.'], check: ['Siste del: sjekken', 'Nå måler Pace hvor godt den treffer. Se rett på hver prikk.'] },
+  parts: { dots: ['Se på prikkene', 'Det kommer 13 prikker, én om gangen. Se rett på midten av hver prikk til du får tommel opp. Hold hodet stille.'], glide: ['Følg prikken', 'Prikken glir sakte nedover, og så oppover. Følg den med øynene hele veien.'], line: ['Følg linjene', 'Prikken går bortover seks linjer, som når du leser. Følg den med øynene.'], near: ['Kom litt nærmere', 'Flytt hodet ca. 5 cm nærmere skjermen og bli der. Så kommer 5 prikker.'], far: ['Gå litt lenger unna', 'Flytt hodet ca. 5 cm lenger unna enn vanlig og bli der. Så kommer 5 prikker.'], tilt: ['Senk hodet litt', 'Flytt hodet litt ned eller til siden og bli der. Så kommer 5 prikker.'], nod: ['Nikk sakte', 'Sett deg som vanlig igjen. Se på prikken hele tiden, og nikk sakte litt opp og ned.'], turn: ['Beveg hodet litt', 'Se på prikken hele tiden, og flytt hodet sakte litt rundt.'], more: ['12 prikker til', 'Samme som i starten. Sitt slik du skal lese, og se rett på hver prikk.'], check: ['Siste del: sjekken', 'Nå måler Pace hvor godt den treffer. Se rett på hver prikk.'], quick: ['Tre raske prikker', 'Pace stiller seg inn på hvor du sitter nå. Se på hver prikk til du får tommel opp.'] },
+  tapGo: 'Trykk her for å starte', partNr: 'Del {i} av {n}', good: 'Bra', again: 'Én gang til, se på prikken', nearer: 'Kom litt nærmere. Du er ca. {d} cm unna, og 30–40 cm er best.', rEye: 'Øynene dine', rEyeP: 'Når du leser, bommer Pace i snitt med {n} linjer på ett enkelt blikk. Den følger også linjene i teksten, så den treffer bedre mens du leser.', rdTop: 'Les i ditt vanlige tempo', known: 'Lesefarten din fra før er {w} ord/min, så du kan gå rett videre.', redo2: 'Mål lesefarten på nytt',
   partIn: 'Fortsetter om {s}', calc: 'Finner modellen som passer øynene dine best …', copy: 'Kopier tallene', copied: 'Kopiert. Lim det inn til Claude.',
   modeH: { sit: 'Øyetest', lie: 'Øyetest når du ligger', walk: 'Øyetest for når du går' },
   modeP: { sit: 'Sett telefonen slik du skal lese. Ansiktet skal være midt i bildet.', lie: 'Legg deg slik du pleier å lese, og hold telefonen som vanlig. Støtt gjerne armene. Slå på rotasjonslåsen hvis du ligger på siden.', walk: 'Stå stille nå, og hold telefonen slik du gjør når du går. Støtt albuene mot kroppen.' },
@@ -37,7 +39,7 @@ const TX = {
   bestP: 'Null er ikke mulig. Selv i forskning med telefonen på stativ er bommen rundt en halv centimeter, altså ca. én linje.',
   chkH: 'Forholdene under testen',
   chk: { light: 'Lys', dist: 'Avstand', head: 'Hodet', lightOk: 'Nok lys på ansiktet.', lightLow: 'Litt mørkt. Mer lys på ansiktet gjør tallet bedre.', lightHigh: 'Veldig lyst. Unngå sol rett på ansiktet.', distOk: 'Ca. {d} cm, passe.', distFar: 'Ca. {d} cm. Kom litt nærmere, helst 30–40 cm.', distNear: 'Ca. {d} cm. Flytt telefonen litt lenger unna.', headOk: 'Du satt rolig.', headMove: 'Hodet flyttet seg ca. {d} cm mellom prikkene. Følg prikkene bare med øynene.' },
-  next2: 'Neste: lesefart', use2: 'Bruk lesefarten jeg har ({w} ord/min)', redo: 'Ta øyetesten på nytt',
+  next2: 'Neste: lesefart', use2: 'Neste: les med øynene', redo: 'Ta øyetesten på nytt',
   t3H: 'Les med øynene', t3P: 'Først ser du på tre prikker. Så kommer en kort tekst. Les den som vanlig, og trykk «Ferdig lest» når du er ferdig.',
   t3Why: 'Pace måler hvor fort øynene går nedover, og om du hopper tilbake. Lesingen brukes også til å stille inn øyestyringen bedre.', t3Go: 'Start', done: 'Ferdig lest',
   r3H: 'Slik leser du',
@@ -54,14 +56,15 @@ const TX = {
  en: {
   btn: 'Eye control', isOn: 'On', isOff: 'Off', skip: 'Skip, just read', banner: 'The text can follow your eyes. The tests take about 8 minutes, and you do them once.', noCam: 'The camera does not work in this window. Open the link in Safari.', slowFace: 'Look straight at the camera, with light on your face. Hold the phone 30–40 cm away.', introH: 'Let the text follow your eyes',
   introP: 'Three tests, about 8 minutes in total. You only do them once. After that the text follows your eyes at your pace.',
-  plan: [['Eye test', 'You look at dots so Pace learns your eyes. About 4 minutes, with short breaks.'], ['Reading speed', 'You read two short passages and answer questions. About 3 minutes.'], ['Read with your eyes', 'You read one passage while the camera follows. That shows Pace how you actually read.']],
+  plan: [['Eye test', 'You look at dots so Pace learns your eyes. About 4 minutes, explained before each part.'], ['Reading speed', 'You read two short passages and answer questions. About 3 minutes.'], ['Read with your eyes', 'You read one passage while the camera follows. That shows Pace how you actually read.']],
   tips: ['Lean the phone against something. It has to stay still.', 'Light on your face, not a bright light behind you.', 'About 30–40 cm from your face.', 'Get into the position you will read in before you start.'],
   privacy: 'The camera is only used here on the phone. No images are saved or sent.',
   start: 'Start the eye test', cancel: 'Cancel', loading: 'Loading eye tracking… (about 19 MB the first time)',
   camErr: 'Could not access the camera. Check that you allowed the camera for this site in Safari (aA menu › Website Settings › Camera).',
   loadErr: 'Could not load eye tracking. Check your connection and try again.',
   tag1: 'Test 1 of 3: eye test', tag3: 'Test 3 of 3: read with your eyes',
-  parts: { line: ['Now some lines', 'Follow the dot across, like when you read.'], near: ['Come a little closer', 'Move your head about 5 cm closer to the screen and stay there.'], far: ['Move back a little', 'Move your head about 5 cm further away than usual and stay there.'], tilt: ['Lower your head a little', 'Move your head a little down or to the side and stay there.'], back: ['Back to normal', 'Sit the way you will read. Blink a little and rest your eyes.'], check: ['Last part: the check', 'Now Pace measures how well it hits. Look straight at each dot.'] },
+  parts: { dots: ['Look at the dots', 'You get 13 dots, one at a time. Look straight at the middle of each dot until you get a thumbs up. Keep your head still.'], glide: ['Follow the dot', 'The dot glides slowly down, then up. Follow it with your eyes all the way.'], line: ['Follow the lines', 'The dot moves across six lines, like when you read. Follow it with your eyes.'], near: ['Come a little closer', 'Move your head about 5 cm closer to the screen and stay there. Then you get 5 dots.'], far: ['Move back a little', 'Move your head about 5 cm further away than usual and stay there. Then you get 5 dots.'], tilt: ['Lower your head a little', 'Move your head a little down or to the side and stay there. Then you get 5 dots.'], nod: ['Nod slowly', 'Sit normally again. Keep looking at the dot and slowly nod a little up and down.'], turn: ['Move your head a little', 'Keep looking at the dot and slowly move your head around a little.'], more: ['12 more dots', 'Same as in the beginning. Sit the way you will read and look straight at each dot.'], check: ['Last part: the check', 'Now Pace measures how well it hits. Look straight at each dot.'], quick: ['Three quick dots', 'Pace adjusts to how you sit right now. Look at each dot until you get a thumbs up.'] },
+  tapGo: 'Tap here to start', partNr: 'Part {i} of {n}', good: 'Good', again: 'Once more, look at the dot', nearer: 'Come a little closer. You are about {d} cm away, and 30–40 cm is best.', rEye: 'Your eyes', rEyeP: 'When you read, Pace misses by {n} lines on average for a single glance. It also follows the lines of the text, so it hits better while you read.', rdTop: 'Read at your normal pace', known: 'Your reading speed from before is {w} words/min, so you can go straight on.', redo2: 'Measure the speed again',
   partIn: 'Continues in {s}', calc: 'Finding the model that fits your eyes best …', copy: 'Copy the numbers', copied: 'Copied.',
   modeH: { sit: 'Eye test', lie: 'Eye test for lying down', walk: 'Eye test for walking' },
   modeP: { sit: 'Set the phone the way you will read. Your face should be in the middle of the picture.', lie: 'Lie down the way you usually read and hold the phone as normal. Support your arms if you can. Turn on rotation lock if you lie on your side.', walk: 'Stand still for now, and hold the phone the way you do when you walk. Keep your elbows against your body.' },
@@ -80,7 +83,7 @@ const TX = {
   bestP: 'Zero is not possible. Even in research with the phone on a stand, the miss is around half a centimetre, about one line.',
   chkH: 'Conditions during the test',
   chk: { light: 'Light', dist: 'Distance', head: 'Head', lightOk: 'Enough light on your face.', lightLow: 'A bit dark. More light on your face improves the number.', lightHigh: 'Very bright. Avoid sun straight on your face.', distOk: 'About {d} cm, just right.', distFar: 'About {d} cm. Come a little closer, ideally 30–40 cm.', distNear: 'About {d} cm. Move the phone a little further away.', headOk: 'You sat still.', headMove: 'Your head moved about {d} cm between the dots. Follow the dots with your eyes only.' },
-  next2: 'Next: reading speed', use2: 'Use the speed I have ({w} words/min)', redo: 'Retake the eye test',
+  next2: 'Next: reading speed', use2: 'Next: read with your eyes', redo: 'Retake the eye test',
   t3H: 'Read with your eyes', t3P: 'First you look at three dots. Then a short passage appears. Read it as usual and tap “Done reading” when you finish.',
   t3Why: 'Pace measures how fast your eyes move down, and whether you jump back. The reading also helps fine-tune the eye control.', t3Go: 'Start', done: 'Done reading',
   r3H: 'How you read',
@@ -125,7 +128,7 @@ css.textContent = `
 #eyeMenu.on{display:flex}
 #eyeMenu button{border:0;background:none;text-align:left;min-height:44px;padding:0 12px;border-radius:10px;font-size:15px}
 #eyeMenu button:hover{background:var(--line)}
-#gazeDot{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #d9a21b;background:rgba(217,162,27,.18);pointer-events:none;z-index:15;display:none}
+#gazeDot{transition:transform .18s linear;position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #d9a21b;background:rgba(217,162,27,.18);pointer-events:none;z-index:15;display:none}
 .accPic{position:relative;height:172px;margin:0 0 8px;overflow:hidden}
 .accPic i{position:absolute;left:12px;height:10px;border-radius:5px;background:var(--line)}
 .accPic i.me{background:light-dark(#5b2350,#f0cbe6)}
@@ -136,8 +139,10 @@ css.textContent = `
 .accSc span.me{border-color:var(--plum2);color:var(--ink);font-weight:700}
 .accSc u{position:absolute;top:0;width:0;height:0;margin-left:-7px;border:7px solid transparent;border-top:10px solid light-dark(#5b2350,#f0cbe6)}
 .rx.wide{grid-template-columns:1fr}
-#partBox{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:var(--bg)}#partBox h1{font-size:28px}
-#rdBox{position:fixed;inset:0;padding:max(56px,calc(env(safe-area-inset-top) + 48px)) 20px 20px;display:flex;flex-direction:column;align-items:center;gap:36px;background:var(--bg)}
+#partBox{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:var(--bg)}#partBox h1{font-size:30px}#partBox .in2{max-width:360px}#partBox .btn{width:100%;margin-top:10px}
+#eyeOk{position:fixed;left:0;top:0;width:64px;margin:-24px 0 0 -32px;z-index:32;display:none;text-align:center;color:light-dark(#1f8a4c,#5fd08d);font:700 16px/1.2 Inter,sans-serif;pointer-events:none}#eyeOk.on{display:block;animation:okIn .22s ease-out}#eyeOk svg{display:block;width:44px;height:44px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}@keyframes okIn{from{transform:scale(.7);opacity:0}}
+#rdTop{margin:0;color:var(--soft);font-weight:600}
+#rdBox{position:fixed;inset:0;padding:max(56px,calc(env(safe-area-inset-top) + 48px)) 20px 20px;display:flex;flex-direction:column;align-items:center;gap:22px;background:var(--bg)}
 #rdTxt{max-width:380px;font:19px/1.7 Literata,Georgia,serif}
 .accBig{font:700 54px/1 Inter,sans-serif;color:light-dark(#5b2350,#f0cbe6);margin:6px 0 4px}
 `;
@@ -151,7 +156,7 @@ $('modeBtn').before(btn);
 document.body.insertAdjacentHTML('beforeend',
  '<video id="eyeCam" playsinline muted autoplay></video>' +
  '<section id="eyeOv" role="dialog" aria-modal="true"><div class="in" id="eyeIn"></div></section>' +
- '<div id="eyeDot"></div><div id="eyeMsg"></div><div id="gazeDot"></div>');
+ '<div id="eyeOk"><svg viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg><span></span></div><div id="eyeDot"></div><div id="eyeMsg"></div><div id="gazeDot"></div>');
 $('rw').insertAdjacentHTML('beforeend', '<button id="eyeChip"><i></i><span></span></button><div id="eyeMenu"></div>');
 
 const cam = $('eyeCam'), ov = $('eyeOv'), inEl = $('eyeIn'), dot = $('eyeDot'), msg = $('eyeMsg'), chip = $('eyeChip'), menu = $('eyeMenu'), gDot = $('gazeDot');
@@ -240,8 +245,14 @@ function train(D, c) { // én modell av typen c ut fra lagrede data
   const zf = scaler(D.X, c.p), Z = D.X.map(zf), n = Z.length, q = ksolve(gram(Z, c.r), n, D.X.map((_, i) => i), [D.x, D.y], c.lam, D.w);
   return { zf, Z, r: c.r, b: q.b, al: q.al };
 }
-const build = M => { M.ms = M.cf.map(c => train(M.D, c)); return M; };
-const saveM = () => { const { ms, ...o } = model; A.store.set('eyeM4.' + model.mode, o); };
+const build = M => {
+  M.ms = M.cf.map(c => train(M.D, c));
+  const rg = (f, m) => { const v = M.D.X.map(f).sort((a, b) => a - b), a = v[Math.floor(v.length * .02)], b = v[Math.ceil(v.length * .98) - 1], w = (b - a) * m; return [a - w, b + w]; };
+  M.rg = [rg(f => (f[1] + f[3]) / 2, .3), rg(f => (f[0] + f[2]) / 2, .5)]; return M;
+};
+// Ser du et sted ingen av prikkene var? Da er det bort fra skjermen, uansett hva modellen gjetter.
+const outside = f => !!model?.rg && !!f && (() => { const y = (f[1] + f[3]) / 2, x = (f[0] + f[2]) / 2; return y < model.rg[0][0] || y > model.rg[0][1] || x < model.rg[1][0] || x > model.rg[1][1]; })();
+const saveM = () => { const { ms, rg, ...o } = model; A.store.set('eyeM4.' + model.mode, o); };
 function useMode() { const m = loadM(mode()); model = m ? build(m) : null; }
 function predict1(m, f) {
   if (m.al) { const z = m.zf(f), o = [...m.b]; for (let i = 0; i < m.Z.length; i++) { const k = kern(z, m.Z[i], m.r); o[0] += k * m.al[0][i]; o[1] += k * m.al[1][i]; } return o; }
@@ -350,7 +361,7 @@ function simEye(ix, iy, o, n) { // tegnet øye: mørk iris, hvitt øye, hud over
 }
 
 /* ---------------- kamera og løkke ---------------- */
-let gpu = true, posAt = 0, bad = 0;
+let dst = 0, gpu = true, posAt = 0, bad = 0;
 async function toCpu() { if (!gpu || SIM) return; gpu = false; const o = lm; lm = null; try { await loadLm(); } catch (e) { lm = o; } }
 async function loadLm() {
   if (lm || SIM) return;
@@ -374,7 +385,7 @@ function stopCam() {
 function loop() {
   if (!running) return;
   const now = performance.now();
-  if (now - lastDet >= 33) {
+  if (now - lastDet >= (E.on && !sink ? 60 : 33)) { // roligere når du leser: mindre batteri og varme
     lastDet = now;
     let f = null;
     if (SIM) f = simFace ? simFeatures() : null;
@@ -389,12 +400,14 @@ function loop() {
 }
 function onFrame(f, now) {
   feat = f; faceOk = !!f; if (f) faceAt = now;
-  const pv = $('eyePrev'); if (pv) { pv.classList.toggle('ok', faceOk); const st = $('eyeStat'); if (st) { st.className = 'eyeStat ' + (faceOk ? 'ok' : 'no'); st.textContent = faceOk ? '✓ ' + tx('faceOk') : now - posAt > 6000 ? tx('slowFace') : tx('faceNo'); } const g = $('calGo'); if (g) g.disabled = now - faceAt > 700 || !faceAt; }
+  if (f) dst += (Math.abs(f[17] * 10) - dst) * (dst ? .1 : 1);
+  const pv = $('eyePrev'); if (pv) { pv.classList.toggle('ok', faceOk); const st = $('eyeStat'); if (st) { st.className = 'eyeStat ' + (faceOk ? 'ok' : 'no'); st.textContent = faceOk ? (dst > 48 ? fill(tx('nearer'), { d: Math.round(dst / 5) * 5 }) : '✓ ' + tx('faceOk')) : now - posAt > 6000 ? tx('slowFace') : tx('faceNo'); } const g = $('calGo'); if (g) g.disabled = now - faceAt > 700 || !faceAt; }
   if (sink) sink(f, now);
   if (f && model && !closed(f)) {
     const [x, y] = predict(model, f);
     raw = { x, y };
     gaze = { x: fx.f(raw.x, now), y: fy.f(raw.y, now) };
+    if (E.on && !E.hold && A.st.playing) track(now);
   }
   if (E.on) { holdLogic(now); drawGaze(); }
 }
@@ -411,7 +424,7 @@ const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 const tag = k => '<p class="lead" style="margin:0 0 8px;font-weight:600">' + esc(tx(k)) + '</p>';
 
 function showOv(html) { ov.classList.add('on'); inEl.innerHTML = html; ov.scrollTop = 0; }
-function hideOv() { ov.classList.remove('on'); inEl.innerHTML = ''; dot.style.display = 'none'; msg.style.display = 'none'; }
+function hideOv() { ov.classList.remove('on'); inEl.innerHTML = ''; dot.style.display = 'none'; msg.style.display = 'none'; okEl.classList.remove('on'); }
 const stopX = () => '<button class="x" id="calStop" style="position:fixed;z-index:32" aria-label="' + esc(tx('cancel')) + '">✕</button>';
 
 function intro() {
@@ -435,12 +448,20 @@ function position(err) {
 let calRun = 0;
 // Full test i en annen stilling fra før? Da holder det med en kort test her, bygget oppå den.
 const baseOf = () => { for (const k of MODES) if (k !== mode()) { const m = loadM(k); if (m?.full) return m; } return null; };
-async function part(k, run, sec = 5) { // liten pause mellom delene, går videre av seg selv så telefonen ikke flytter seg
-  dot.style.display = msg.style.display = 'none'; const [h, t] = tx('parts')[k];
-  const el = document.createElement('div'); el.id = 'partBox'; el.innerHTML = '<h1>' + esc(h) + '</h1><p class="lead">' + esc(t) + '</p><p class="eyeStat"></p>'; inEl.prepend(el);
-  for (let i = sec; i > 0 && run === calRun; i--) { el.lastChild.textContent = fill(tx('partIn'), { s: i }); await wait(1000); }
-  el.remove();
+let partI = 0, partN = 0;
+async function part(k, run) { // forklarer neste del, og venter til du trykker
+  dot.style.display = msg.style.display = 'none'; const [h, t] = tx('parts')[k]; partI++;
+  const el = document.createElement('div'); el.id = 'partBox';
+  el.innerHTML = '<div class="in2">' + (partN ? '<p class="lead" style="margin:0 0 6px;font-weight:600">' + esc(fill(tx('partNr'), { i: partI, n: partN })) + '</p>' : '') + '<h1>' + esc(h) + '</h1><p class="lead">' + esc(t) + '</p><button class="btn big" id="partGo">' + esc(tx('tapGo')) + '</button></div>';
+  inEl.prepend(el); await new Promise(r => { el.querySelector('#partGo').onclick = r; });
+  el.remove(); if (run === calRun) await wait(500);
 }
+const okEl = $('eyeOk');
+async function thumb(px, py) { // tommel opp der du ser, så øynene slipper å flytte seg
+  dot.style.display = 'none'; msg.style.display = 'none'; okEl.lastChild.textContent = tx('good'); okEl.style.left = Math.max(40, Math.min(innerWidth - 40, px)) + 'px'; okEl.style.top = Math.max(30, Math.min(innerHeight - 60, py)) + 'px';
+  okEl.classList.add('on'); await wait(550); okEl.classList.remove('on');
+}
+const settled = g => { const h = g.length >> 1, m = a => median(a.map(f => (f[1] + f[3]) / 2)); return Math.abs(m(g.slice(0, h)) - m(g.slice(h))) < .04; }; // lå blikket i ro hele tiden?
 function clean(got) { // fjerner halvveis blunk og bilder der blikket ennå var på vei
   if (got.length < 8) return got;
   const mo = median(got.map(f => f[4] + f[5])), my = median(got.map(f => f[1] + f[3])), sy = 1.4826 * median(got.map(f => Math.abs(f[1] + f[3] - my))) + .01;
@@ -453,9 +474,9 @@ function putDot(px, py, label) {
   msg.style.display = 'block'; if (label) msg.textContent = label;
 }
 async function look(px, py, label, ms = 900) { // viser en prikk og samler data
-  putDot(px, py, label); simT = { x: px, y: py };
+  const run0 = calRun; putDot(px, py, label); simT = { x: px, y: py };
   dot.classList.remove('small'); dot.style.display = 'block'; void dot.offsetWidth; dot.classList.add('small');
-  const got = [];
+  let got = [];
   for (let tries = 0; tries < 3 && got.length < 10; tries++) {
     await wait(750);                       // øynene rekker å hoppe dit
     const t0 = performance.now();
@@ -465,8 +486,10 @@ async function look(px, py, label, ms = 900) { // viser en prikk og samler data
       if (!closed(f) && now - t0 < ms) got.push(f.slice());
     };
     if (ms > 2000 && SIM) { const h0 = performance.now(), iv = setInterval(() => { const q = (performance.now() - h0) / 1000; simHead.p = .1 * Math.sin(q * 2); simHead.ty = .8 * Math.sin(q * 1.3); }, 30); setTimeout(() => { clearInterval(iv); simHead.p = simHead.ty = 0; }, ms); }
-    await wait(ms); sink = null;
+    await wait(ms); sink = null; if (run0 !== calRun) return [];
+    if (ms < 2000 && tries === 0 && got.length >= 10 && !settled(got)) { got = []; label = tx('again'); msg.textContent = label; } // blikket flyttet seg: ta prikken en gang til
   }
+  if (got.length >= 6) await thumb(px, py);
   return ms > 2000 ? got.filter(f => f[4] + f[5] > .6 * median(got.map(g => g[4] + g[5]))) : clean(got);
 }
 async function pursue(x0, y0, x1, y1, ms, run) { // prikken glir, øynene følger: tett måling
@@ -475,7 +498,7 @@ async function pursue(x0, y0, x1, y1, ms, run) { // prikken glir, øynene følge
   const got = [], t0 = performance.now(), at = t => { const q = Math.max(0, Math.min(1, t / ms)); return [x0 + (x1 - x0) * q, y0 + (y1 - y0) * q]; };
   sink = (f, now) => { const t = now - t0; if (f && !closed(f) && t > 350 && t < ms) got.push([f.slice(), ...at(t - 110)]); }; // øynene ligger ca. 0,1 s bak
   while (performance.now() - t0 < ms && run === calRun) { const t = performance.now() - t0, [x, y] = at(t), g = at(t - 110); dot.style.left = x + 'px'; dot.style.top = y + 'px'; simT = { x: g[0], y: g[1] }; await wait(16); }
-  sink = null; return got;
+  sink = null; if (run === calRun && got.length > ms / 33 * .35) await thumb(x1, y1); return got;
 }
 async function calibrate() {
   const run = ++calRun, base = baseOf(), full = !base; showOv(stopX());
@@ -486,19 +509,20 @@ async function calibrate() {
     for (let i = 0; i < list.length; i += blk) { const b = list.slice(i, i + blk); if (b.length < blk / 2 && i) break; const m = j => b.reduce((a, q) => a + q[j], 0) / b.length, u = id(m(2)); X.push(b[0][0].map((_, j) => +(b.reduce((a, q) => a + q[0][j], 0) / b.length).toFixed(4))); xs.push(m(1)); ys.push(m(2)); grp.push(g0 + u); kind.push(k); top = Math.max(top, u); }
     g = g0 + top + 1;
   };
-  const total = CAL.length + (full ? CAL2.length + 3 * POSE.length : 0); let nr = 0, hit = 0;
+  partI = 0; partN = full ? 10 : 3; const total = CAL.length + (full ? CAL2.length + 3 * POSE.length : 0); let nr = 0, hit = 0;
   const dots = async (pts, first) => { for (const [x, y] of pts) { const got = await look(x * W, y * H, tx('look') + ' · ' + (++nr) + '/' + total, 1200); if (run !== calRun) return; lum.push(brightness()); if (got.length) { hit++; if (first) cenR.push([15, 16, 17].map(j => median(got.map(f => f[j] * 10)))); } add(got.map(f => [f, x * W, y * H]), 'd'); } };
   const sweep = async (x0, y0, x1, y1, ms, blk) => { const got = await pursue(x0 * W, y0 * H, x1 * W, y1 * H, ms, run); if (run === calRun) add(got, 's', y => Math.floor(y / H * 4), blk); };
   const stop = () => run !== calRun;
-  await dots(CAL, true); if (stop()) return;
+  await part('dots', run); if (stop()) return; await dots(CAL, true); if (stop()) return;
+  await part('glide', run); if (stop()) return;
   await sweep(.3, .1, .3, .92, 7000); if (stop()) return; await sweep(.7, .92, .7, .1, 7000); if (stop()) return;
   if (full) {
     await part('line', run); if (stop()) return;
     for (const y of [.12, .27, .42, .57, .72, .87]) { await sweep(.08, y, .92, y, 3200, 10); if (stop()) return; }
-    for (const [k, h] of [['near', { d: 35 }], ['far', { d: 46 }], ['tilt', { ty: 2, p: .1 }]]) { await part(k, run, 6); if (stop()) return; Object.assign(simHead, h); await dots(POSE); Object.assign(simHead, { p: 0, y: 0, ty: 0, d: 40 }); if (stop()) return; }
-    await part('back', run, 7); if (stop()) return;
+    for (const [k, h] of [['near', { d: 35 }], ['far', { d: 46 }], ['tilt', { ty: 2, p: .1 }]]) { await part(k, run); if (stop()) return; Object.assign(simHead, h); await dots(POSE); Object.assign(simHead, { p: 0, y: 0, ty: 0, d: 40 }); if (stop()) return; }
     // Samme blikkpunkt mens hodet beveger seg: lærer modellen å skille hode og øyne
-    for (const [x, y, k] of [[.5, .3, 'nod'], [.5, .7, 'turn']]) { const got = await look(x * W, y * H, tx(k), 4500); if (stop()) return; add(got.map(f => [f, x * W, y * H]), 'h'); }
+    for (const [x, y, k] of [[.5, .3, 'nod'], [.5, .7, 'turn']]) { await part(k, run); if (stop()) return; const got = await look(x * W, y * H, tx(k), 4500); if (stop()) return; add(got.map(f => [f, x * W, y * H]), 'h'); }
+    await part('more', run); if (stop()) return;
     await dots(CAL2); if (stop()) return;
   }
   if (hit < total - 3 || X.length < 30) { dot.style.display = msg.style.display = 'none'; position(tx('few')); return; }
@@ -522,7 +546,7 @@ async function calibrate() {
   const mk = cf => build({ D: Df, cf: cf.map(strip), ox: 0, oy: 0, sy: 1 }), M = mk(cand.slice(0, 3)), O = mk(cand.filter(c => c.set != null).slice(0, 3)); // O = gammel metode, til sammenligning
   M.open = median(ok.filter(i => kind[i] !== 'b').map(i => (X[i][4] + X[i][5]) / 2)); M.mode = mode(); M.full = full;
   // Treffsikkerhet på nye punkter
-  await part('check', run, 5); if (stop()) return;
+  await part('check', run); if (stop()) return;
   const vp = [], vo = [], vr = [], val = full ? VAL : VAL.slice(0, 7);
   for (let i = 0; i < val.length; i++) {
     const px = val[i][0] * W, py = val[i][1] * H, got = await look(px, py, tx('lookV') + ' · ' + (i + 1) + '/' + val.length);
@@ -539,6 +563,7 @@ async function calibrate() {
     const e0 = loo(vp, off), e1 = loo(vp, lin); M.ox = median(vp.map(v => v[2] - v[0]));
     if (e1 < e0 * .85) { [M.sy, M.oy] = line(vp.map(v => v[1]), vp.map(v => v[3])); M.err = e1; } else { M.oy = median(vp.map(v => v[3] - v[1])); M.err = e0; }
     M.err *= 1.3; // små hodebevegelser under lesing gjør bommen litt større enn i testen
+    M.errX = 1.3 * median(vp.map(v => Math.abs(v[0] + M.ox - v[2])));
     M.old = 1.3 * Math.min(loo(vo, off), loo(vo, lin));
     posRef = [15, 16, 17].map(j => median(vr.map(f => f[j]))); movedSince = 0;
   } else M.err = 999;
@@ -547,7 +572,7 @@ async function calibrate() {
   M.w0 = W; M.trust = .6; model = M; saveM(); resetFilters();
   result();
 }
-function resetFilters() { fx = new OneEuro(0.5, 0.004); fy = new OneEuro(0.5, 0.004); gs = null; hist = []; }
+function resetFilters() { fx = new OneEuro(0.5, 0.004); fy = new OneEuro(0.5, 0.004); gs = null; hist = []; LT = null; pos = null; buf = []; }
 const bc = document.createElement('canvas'); bc.width = 16; bc.height = 12;
 function brightness() { // snittlys midt i bildet, 0–255
   if (SIM) return 130;
@@ -563,14 +588,14 @@ function result(view) {
   const checks = chk(I.light >= 60 && I.light <= 225, c.light, I.light < 60 ? c.lightLow : I.light > 225 ? c.lightHigh : c.lightOk) +
     chk(d5 >= 25 && d5 <= 45, c.dist, fill(d5 > 45 ? c.distFar : d5 < 25 ? c.distNear : c.distOk, { d: d5 })) +
     chk(I.head < 2.5, c.head, I.head < 2.5 ? c.headOk : fill(c.headMove, { d: Math.round(I.head) }));
-  const bad = qi === 3, short = !model.full && A.store.get('eyeBase', 0), b = (id, k, alt, o) => '<button class="btn' + (alt ? ' alt' : '') + '" id="' + id + '">' + esc(o ? fill(tx(k), o) : tx(k)) + '</button>';
+  const bad = qi === 3, short = !model.full && A.store.get('eyeBase', 0), known = A.st.tested && A.store.get('res', null), b = (id, k, alt, o) => '<button class="btn' + (alt ? ' alt' : '') + '" id="' + id + '">' + esc(o ? fill(tx(k), o) : tx(k)) + '</button>';
   const acts = view ? b('eyeCont', 'cont') + b('calRedo', 'redo', 1) :
-    (bad ? b('calRedo', 'redo') : '') + (short ? b('eyeRead', 'readGo', bad) : b('go2', 'next2', bad)) + (!short && A.st.tested && A.store.get('res', null) ? b('go3', 'use2', 1, { w: Math.round(A.store.get('res').base) }) : '') + (bad ? '' : b('calRedo', 'redo', 1));
+    (bad ? b('calRedo', 'redo') : '') + (short ? b('eyeRead', 'readGo', bad) : known ? b('go3', 'use2', bad) + b('go2', 'redo2', 1) : b('go2', 'next2', bad)) + (bad ? '' : b('calRedo', 'redo', 1));
   showOv((model.full ? tag('tag1') : '') + '<h1>' + esc(tx('resH')) + '</h1><div class="accBig">± ' + n1(ln) + ' ' + esc(tx('lines')) + '</div><p class="lead">' + esc(fill(tx('resWhat'), { n: n1(ln), cm })) + '</p>' +
     '<div class="accPic" aria-hidden="true"><s style="top:' + (86 - z - 8) + 'px;height:' + (2 * z + 16) + 'px"></s>' + bars + '</div><p class="cap">' + esc(tx('pic')) + '</p>' +
     '<div class="accSc" aria-hidden="true"><u style="left:' + pos + '%"></u>' + tx('scale').map((t, i) => '<span' + (i === qi ? ' class="me"' : '') + '>' + esc(t) + '</span>').join('') + '</div>' +
     '<div class="good"><h3>' + esc(tx('qH')) + '</h3><p style="margin:0 0 8px">' + esc(tx('q')[qi][1]) + '</p><p style="margin:0;color:var(--soft);font-size:15px">' + esc(tx('bestP')) + '</p></div>' +
-    '<h3 style="margin:0 0 4px;font-size:17px">' + esc(tx('chkH')) + '</h3><ul class="qs" style="font-size:15px;margin-bottom:22px">' + checks + '</ul><div class="acts">' + acts + b('calCopy', 'copy', 1) + '</div>');
+    '<h3 style="margin:0 0 4px;font-size:17px">' + esc(tx('chkH')) + '</h3><ul class="qs" style="font-size:15px;margin-bottom:22px">' + checks + '</ul>' + (known && !short && !view ? '<p class="lead">' + esc(fill(tx('known'), { w: Math.round(A.store.get('res').final || A.st.wpm) })) + '</p>' : '') + '<div class="acts">' + acts + b('calCopy', 'copy', 1) + '</div>');
 }
 
 /* ---------------- test 2: lesefart (bruker lesetesten i Pace) ---------------- */
@@ -578,8 +603,8 @@ let speed2 = null;
 function test2() { hideOv(); E.flow = r => { E.flow = null; speed2 = r; test3(); }; A.openTest(); }
 
 /* ---------------- 3 prikker: rask justering ---------------- */
-async function quick(run) {
-  showOv(stopX()); const pr = [], ref = [], W = innerWidth, H = innerHeight;
+async function quick(run, card = true) {
+  showOv(stopX()); if (card) { partI = partN = 0; await part('quick', run); if (run !== calRun) return false; } const pr = [], ref = [], W = innerWidth, H = innerHeight;
   for (const y of [.2, .5, .8]) {
     const got = await look(W / 2, y * H, tx('adj'), 800); if (run !== calRun) return false;
     if (got.length >= 6) { const p = got.map(f => predict(model, f)); pr.push([median(p.map(q => q[0])), median(p.map(q => q[1])), y * H]); ref.push(...got); }
@@ -607,9 +632,9 @@ function test3() {
 }
 let t3 = null;
 async function runT3() {
-  const run = ++calRun; await quick(run); if (run !== calRun) return;
-  showOv('<div id="rdBox"><div id="rdTxt">' + esc(T3) + '</div><button class="btn" id="rdDone">' + esc(tx('done')) + '</button></div>' + stopX());
-  const el = $('rdTxt'); let fs = 19; while (el.offsetHeight > innerHeight - 170 && fs > 13) el.style.fontSize = (--fs) + 'px';
+  const run = ++calRun; await quick(run, false); if (run !== calRun) return;
+  showOv('<div id="rdBox"><p id="rdTop">' + esc(tx('rdTop')) + '</p><div id="rdTxt">' + esc(T3) + '</div><button class="btn" id="rdDone">' + esc(tx('done')) + '</button></div>' + stopX());
+  const el = $('rdTxt'); let fs = 19; while (el.offsetHeight > innerHeight - 215 && fs > 13) el.style.fontSize = (--fs) + 'px';
   const t0 = performance.now(), smp = []; t3 = { t0, smp };
   sink = (f, now) => { if (f && !closed(f)) smp.push([(now - t0) / 1000, predict(model, f)[1]]); };
 }
@@ -640,7 +665,7 @@ function endT3() {
   model.trust = Math.max(.25, Math.min(1, (a.r - .35) / .5)); saveM();
   A.st.hx = hx; A.st.wpm = Math.max(60, avg * memF * .9); A.st.tested = true; A.store.set('eyeBase', A.st.wpm); A.save(); A.st.p = 0; A.render(); resetFilters();
   const d = ew / base, sec = Math.round(a.Te), cmp = !sv ? tx('r3NoCmp') : fill(tx('r3Cmp')[d > 1.12 ? 1 : d < .89 ? 2 : 0], { b: Math.round(base) }), fo = tx('fol').find(q => a.r < q[0]);
-  showOv(tag('tag3') + '<h1>' + esc(tx('r3H')) + '</h1>' + rx(Math.round(ew), tx('r3Speed'), fill(tx('r3SpeedP'), { t: sec + ' s', n }) + cmp) +
+  showOv(tag('tag3') + '<h1>' + esc(tx('r3H')) + '</h1>' + rx('± ' + n1(model.err / A.lineH()), tx('rEye'), fill(tx('rEyeP'), { n: n1(model.err / A.lineH()) })) + rx(Math.round(ew), tx('r3Speed'), fill(tx('r3SpeedP'), { t: sec + ' s', n }) + cmp) +
     '<div class="rx wide"><b>' + esc(fo[1]) + '</b><div><h3>' + esc(tx('r3Fol')) + '</h3><p>' + esc(fo[2]) + '</p></div></div>' +
     rx(a.back == null ? '–' : a.back, tx('r3Back'), a.back == null ? tx('backNo') : tx('back')[a.back === 0 ? 0 : a.back < 4 ? 1 : 2]) +
     rx(Math.round(A.st.wpm), tx('r3Set'), fill(tx('r3SetP'), { a: Math.round(avg), m: memF.toFixed(2).replace('.', A.st.lang === 'no' ? ',' : '.') })) +
@@ -649,6 +674,23 @@ function endT3() {
 }
 let lastA = null;
 
+/* ---------------- linjesporing ---------------- */
+let LT = null, ltKey = '', pos = null, buf = [], ltAt = 0;
+function textLines() { // hvor hver linje ligger, i tekstens egne koordinater
+  const rt = A.read.getBoundingClientRect(), top = A.top(), lh = A.lineH(), out = [];
+  A.read.querySelectorAll('.v').forEach(v => { const g = document.createRange(); g.selectNodeContents(v); for (const q of g.getClientRects()) { if (q.width < 3) continue; const y = q.top + q.height / 2 - rt.top + top, l = out.find(o => Math.abs(o.y - y) < lh * .55); if (l) { l.x0 = Math.min(l.x0, q.left); l.x1 = Math.max(l.x1, q.right); if (q.height > l.h) { l.y = y; l.h = q.height; } } else out.push({ y, h: q.height, x0: q.left, x1: q.right }); } });
+  return out.sort((a, b) => a.y - b.y);
+}
+function track(now) {
+  buf.push([raw.x, raw.y]); if (now - ltAt < 100) return;
+  const dt = Math.min(.5, (now - ltAt) / 1000), key = [A.st.ch, A.st.tr, mode(), innerWidth, $('text').offsetHeight].join();
+  if (key !== ltKey || !LT) { ltKey = key; const L = textLines(); if (L.length < 3) { LT = null; return; } LT = new LineTracker(L, { lh: A.lineH(), errY: model.err, errX: model.errX || model.err }); pos = null; }
+  ltAt = now; const r = A.read.getBoundingClientRect(), top = A.top(), x = median(buf.map(q => q[0])), y = median(buf.map(q => q[1])) - r.top + top; buf = [];
+  const o = LT.step(x, y, LT.n / Math.max(5, A.secs()) * fv, dt, top, top + r.height);
+  pos = o && { ...o, at: now };
+}
+const tracked = () => pos && pos.sure > .45 && performance.now() - pos.at < 700;
+
 /* ---------------- styring av farten ---------------- */
 // Teksten følger øynene: (1) farten øynene går nedover i teksten, (2) hvor på skjermen du leser.
 let gs = null, hist = [], fv = 1, onFor = 0, lastTop = null;
@@ -656,24 +698,27 @@ E.speed = (dt, tv) => {
   const r = A.read.getBoundingClientRect(), H = r.height, walk = mode() === 'walk', tr = (model?.trust ?? .6) * (walk ? .7 : 1); onFor += dt; // går du, skjelver bildet mer: litt roligere styring
   const ramp = Math.min(1, .8 + onFor * .2 / 15);
   if (!gaze || !model) return tv * ramp;
-  const y = gaze.y - r.top, top = A.read.scrollTop, now = performance.now() / 1000;
-  gs = gs == null ? y : gs + (y - gs) * Math.min(1, dt / (walk ? 1.8 : 1));
-  if (lastTop != null && Math.abs(top - lastTop) > 60) hist = []; lastTop = top; // du scrollet selv
+  const top = A.top(), good = tracked(), y = good ? pos.y - top : gaze.y - r.top, now = performance.now() / 1000;
+  gs = gs == null ? y : gs + (y - gs) * Math.min(1, dt / (good ? .7 : walk ? 1.8 : 1));
+  if (lastTop != null && Math.abs(top - lastTop) > 60) { hist = []; LT?.reset(); } lastTop = top; // du scrollet selv
   if (!hist.length || now - hist[hist.length - 1][0] > .25) { hist.push([now, top + y]); while (now - hist[0][0] > 16) hist.shift(); }
-  if (now - hist[0][0] > 9 && hist.length > 20) { const [v] = line(hist.map(q => q[0] - now), hist.map(q => q[1])); fv += (Math.max(.5, Math.min(1.4, v / tv)) - fv) * Math.min(1, dt / 14) * tr; }
-  const goal = A.lineY() + .08 * H, dead = Math.max(.07 * H, Math.min(.16 * H, model.err * .6));
+  if (now - hist[0][0] > (good ? 7 : 9) && hist.length > 20) { const [v] = line(hist.map(q => q[0] - now), hist.map(q => q[1])); fv += (Math.max(.5, Math.min(1.4, v / tv)) - fv) * Math.min(1, dt / (good ? 9 : 14)) * (good ? 1 : tr); }
+  const goal = A.lineY() + .08 * H, dead = good ? .05 * H : Math.max(.07 * H, Math.min(.16 * H, model.err * .6));
   let e = gs - goal; e = Math.abs(e) < dead ? 0 : (e - Math.sign(e) * dead) / H;
-  const cor = e > 0 ? Math.min(.6, e * 2.2) * tr : Math.max(-1, e * 5.5) * Math.max(.9, tr);
+  const cor = e > 0 ? Math.min(.6, e * 2.2) * (good ? 1 : tr) : Math.max(-1, e * 5.5) * Math.max(.9, tr);
   const base = A.store.get('eyeBase', A.st.wpm); // lær farten sakte, så den blir riktig også uten øynene
   A.st.wpm = Math.max(base * .65, Math.min(base * 1.35, A.st.wpm * (1 + (fv - 1) * dt * .01)));
   return tv * ramp * Math.max(0, Math.min(1.8, fv * (1 + cor)));
 };
-E.debug = () => ({ fv, gs, trust: model?.trust, a: lastA });
+E.debug = () => ({ pos, by: LT?.by, fv, gs, trust: model?.trust, a: lastA });
+let fAvg = null; // snitt av noen bilder, så ett rart bilde ikke stopper teksten
 function holdLogic(now) {
+  if (feat) fAvg = fAvg ? fAvg.map((v, i) => v + (feat[i] - v) * .3) : feat.slice(0, 4);
   const r = A.read.getBoundingClientRect();
   let reason = ''; const mg = Math.min(120, model?.err || 0);
   if (now - faceAt > 900) reason = 'noface';
   else if (closed(feat)) reason = 'closed';
+  else if (outside(fAvg)) reason = 'away';
   else if (gaze && (gaze.y < r.top - 90 - mg || gaze.y > r.bottom + 90 + mg || gaze.x < -120 - mg || gaze.x > innerWidth + 120 + mg)) reason = 'away';
   // har du flyttet deg mer enn ca. 5 cm siden sist justering?
   if (posRef && feat && [15, 16, 17].some((j, i) => Math.abs(feat[j] - posRef[i]) > (mode() === 'sit' ? .5 : 1))) { if (!movedSince) movedSince = now; } else movedSince = 0;
@@ -697,7 +742,8 @@ function updChip(force) {
 }
 function drawGaze() {
   if (!showDot || !gaze) { gDot.style.display = 'none'; return; }
-  gDot.style.display = 'block'; gDot.style.transform = 'translate(' + gaze.x + 'px,' + gaze.y + 'px)';
+  gDot.style.display = 'block'; const L = tracked() && LT.lines[pos.line], y = L ? L.y - A.top() + A.read.getBoundingClientRect().top + A.lineH() * .1 : gaze.y, x = L ? Math.max(L.x0, Math.min(L.x1, gaze.x + LT.bx)) : gaze.x;
+  gDot.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
 }
 function drawMenu() {
   menu.innerHTML = '<button data-a="adj">' + esc(tx('mAdj')) + '</button><button data-a="res">' + esc(tx('mRes')) + '</button><button data-a="dot">' + esc(showDot ? tx('mDotOff') : tx('mDot')) + '</button><button data-a="redo">' + esc(tx('mRedo')) + '</button><button data-a="off">' + esc(tx('mOff')) + '</button>';
@@ -721,7 +767,7 @@ async function resumeSaved() { // har tatt testene før: start kamera, 3 prikker
   showOv('<h1>' + esc(tx('btn')) + '</h1><p class="lead">' + esc(tx('loading')) + '</p>');
   try { await startCam(); await loadLm(); } catch (e) { intro(); const er = $('eyeErr'); er.hidden = false; er.textContent = tx('camErr'); return; }
   if (run !== calRun) { stopCam(); return; }
-  await wait(800); const ok = await quick(run); if (run !== calRun) return;
+  const ok = await quick(run); if (run !== calRun) return;
   if (!ok) { position(tx('few')); return; }
   turnOn();
 }
@@ -739,12 +785,12 @@ ov.addEventListener('click', e => {
   else if (b.id === 'eyeCancel' || b.id === 'calStop') { calRun++; sink = null; E.flow = null; hideOv(); if (E.on && b.id === 'calStop' && model) return; if (E.on) turnOff(); else stopCam(); }
   else if (b.id === 'calGo') calibrate();
   else if (b.id === 'calRedo') position();
-  else if (b.id === 'calCopy') { const I = model.info, lh = A.lineH(); navigator.clipboard?.writeText(['Pace', mode(), 'ny ' + (model.err / lh).toFixed(2), 'gammel ' + (model.old / lh).toFixed(2), 'linjer', 'lys ' + Math.round(I.light), 'avstand ' + Math.round(I.dist), 'hode ' + I.head.toFixed(1), 'skala ' + model.sy.toFixed(2), 'rader ' + model.D.X.length, JSON.stringify(model.cf), innerWidth + 'x' + innerHeight, cam.videoWidth + 'x' + cam.videoHeight, 'fart ' + Math.round(A.st.wpm)].join(' | ')).then(() => A.toast(tx('copied')), () => {}); }
+  else if (b.id === 'calCopy') { const I = model.info, lh = A.lineH(); navigator.clipboard?.writeText(['Pace', mode(), 'ny ' + (model.err / lh).toFixed(2), 'gammel ' + (model.old / lh).toFixed(2), 'linjer', 'bortover ' + Math.round(model.errX || 0) + ' px', 'lys ' + Math.round(I.light), 'avstand ' + Math.round(I.dist), 'hode ' + I.head.toFixed(1), 'skala ' + model.sy.toFixed(2), 'rader ' + model.D.X.length, JSON.stringify(model.cf), innerWidth + 'x' + innerHeight, cam.videoWidth + 'x' + cam.videoHeight, 'fart ' + Math.round(A.st.wpm)].join(' | ')).then(() => A.toast(tx('copied')), () => {}); }
   else if (b.id === 'eyeRead') turnOn();
   else if (b.id === 'go2') test2();
   else if (b.id === 'go3') test3();
   else if (b.id === 't3Go') runT3();
-  else if (b.id === 'rdDone') endT3();
+  else if (b.id === 'rdDone') { A.okMark(); endT3(); }
   else if (b.id === 'eyeCont') { hideOv(); A.setPlaying(true); }
 });
 chip.addEventListener('click', e => { e.stopPropagation(); drawMenu(); menu.classList.toggle('on'); });
