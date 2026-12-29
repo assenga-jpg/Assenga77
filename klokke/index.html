@@ -27,7 +27,7 @@
     font-size: var(--big); font-variant-numeric: tabular-nums;
   }
   #sec { font-size: calc(var(--big) * 0.22); font-weight: 200; margin-top: 1.5vh; font-variant-numeric: tabular-nums; }
-  #date { font-size: calc(var(--big) * 0.13); font-weight: 300; margin-top: 2vh; text-transform: capitalize; }
+  #date { font-size: calc(var(--big) * 0.13); font-weight: 300; margin-top: 2vh; }
 
   /* Liggende: alt på én linje, så stort som mulig */
   @media (orientation: landscape) { :root { --big: min(29vw, 62vh); } }
@@ -197,7 +197,8 @@
     hh.textContent = pad(d.getHours());
     mm.textContent = pad(d.getMinutes());
     sec.textContent = pad(d.getSeconds());
-    dateEl.textContent = d.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' });
+    var dt = d.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' });
+    dateEl.textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
     var m = modes[modeIndex];
     root.style.setProperty('--level', m.level === null ? autoLevel(d) : m.level);
     var s = d.getMinutes() % 4; // flytt litt så skjermen ikke "brenner inn"

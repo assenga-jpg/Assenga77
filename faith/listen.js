@@ -27,14 +27,14 @@ const LN={
 };
 /* Bibellesninger (engelsk Douay-Rheims fra Bibelen i appen) */
 const READINGS=[
- {id:"rd-ps22",no:"Herren er min hyrde",en:"The Lord is my shepherd",ref:"Sal 22:1-6"},
+ {id:"rd-ps22",no:"Herren er min hyrde",en:"The Lord is my shepherd",ref:"Sal 22:1-6",vis:"Sal 23:1-6"},
  {id:"rd-joh1",no:"I begynnelsen var Ordet",en:"In the beginning was the Word",ref:"Joh 1:1-18"},
  {id:"rd-luk2",no:"Jesu fødsel",en:"The birth of Jesus",ref:"Luk 2:1-20"},
  {id:"rd-1mos1",no:"Skapelsen",en:"Creation",ref:"1Mos 1:1-31"},
  {id:"rd-matt5",no:"Saligprisningene",en:"The Beatitudes",ref:"Matt 5:1-12"},
  {id:"rd-1kor13",no:"Kjærlighetens vei",en:"The way of love",ref:"1Kor 13:1-13"},
  {id:"rd-rom8",no:"Ingenting kan skille oss",en:"Nothing can separate us",ref:"Rom 8:28-39"},
- {id:"rd-sal90",no:"Under Den høyestes ly",en:"He who dwells in the shelter",ref:"Sal 90:1-16"}
+ {id:"rd-sal90",no:"Under Den høyestes ly",en:"He who dwells in the shelter",ref:"Sal 90:1-16",vis:"Sal 91:1-16"}
 ];
 /* Historier: trofaste gjenfortellinger av bibelfortellinger */
 const STORIES=[
@@ -80,8 +80,8 @@ function allItems(){
   const t=LN[lang], out={bible:[],guides:[],stories:[]};
   READINGS.forEach(r=>{
     const isNT=findBook(r.ref.split(' ')[0])>=47;
-    const it={id:r.id,kind:'bible',title:r[lang],sub:lang==='no'?(isNT?r.ref:r.ref+' · '+t.aiTr):r.ref,lang:lang==='no'?'app':'en'};
-    it.text=async()=>{const L=await refTextL(r.ref); const no=(L.tr==='nb'||L.tr==='ai'); it.lang=no?'app':'en'; return [storyIntro(r[no?'no':'en'],r.ref,no?'no':'en','reading'),...L.parts]};
+    const it={id:r.id,kind:'bible',title:r[lang],sub:lang==='no'?(isNT?r.ref:(r.vis||r.ref)+' · '+t.aiTr):(r.vis||r.ref),lang:lang==='no'?'app':'en'};
+    it.text=async()=>{const L=await refTextL(r.ref); const no=(L.tr==='nb'||L.tr==='ai'); it.lang=no?'app':'en'; return [storyIntro(r[no?'no':'en'],r.vis||r.ref,no?'no':'en','reading'),...L.parts]};
     out.bible.push(it);
   });
   GUIDES.forEach((G,gi)=>G.L.forEach((L,li)=>out.guides.push({id:'gd-'+gi+'-'+li,kind:'guides',series:G[lang],title:L[lang][0],sub:G[lang]+' · '+t.ep+' '+(li+1),lang:'app',text:()=>Promise.resolve(L[lang])})));

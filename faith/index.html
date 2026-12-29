@@ -373,7 +373,7 @@ body.chatting nav.tabs{display:none}
 <link rel="stylesheet" href="listen.css?v=20261203a">
 <script src="guides.js?v=20261203a"></script>
 <script src="guides-long.js?v=20261203a"></script>
-<script src="verses.js?v=20261203a"></script>
+<script src="verses.js?v=20261229a"></script>
 <script src="refs.js?v=20261213a"></script>
 <script>
 /* ---------- Tekster (norsk/engelsk) ---------- */
@@ -462,7 +462,7 @@ async function loadDayVerse(){
     const ref=list[((n%list.length)+list.length)%list.length];
     const m=ref.match(/^(\S+) (\d+):(\d+)(?:-(\d+))?$/); const id=findBook(m[1]);
     const v1=+m[3],v2=+(m[4]||m[3]); const {vs}=await passage(id,+m[2],v1,v2); if(!vs.length)return;
-    DV_CUR={text:vs.join(' '),ref:bname(bookById(id))+' '+m[2]+':'+v1+(v2>v1?'–'+v2:'')};
+    DV_CUR={text:vs.join(' '),ref:bname(bookById(id))+' '+(id===21&&salVis(m[2],v1,v2)||m[2]+':'+v1+(v2>v1?'–'+v2:''))};
     const t=$('#vText'),r=$('#vRef'); if(t){t.textContent=DV_CUR.text;r.textContent=DV_CUR.ref}
   }catch(e){}
 }
@@ -939,7 +939,7 @@ render();
 </script>
 <script src="plan.js?v=20261203a"></script>
 <script src="stories-long.js?v=20261203a"></script>
-<script src="listen.js?v=20261209a"></script>
+<script src="listen.js?v=20261229a"></script>
 <script src="library.js?v=20261209a"></script>
 <script src="daily.js?v=20261203a"></script>
 </body>
