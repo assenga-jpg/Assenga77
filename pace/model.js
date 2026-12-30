@@ -147,23 +147,42 @@ export function line(px, ty) { // robust rett linje: ty = s*px + o
 export function pearson(a, b) { const n = a.length, ma = a.reduce((x, y) => x + y, 0) / n, mb = b.reduce((x, y) => x + y, 0) / n; let s = 0, p = 0, q = 0; for (let i = 0; i < n; i++) { s += (a[i] - ma) * (b[i] - mb); p += (a[i] - ma) ** 2; q += (b[i] - mb) ** 2; } return s / Math.sqrt(p * q || 1); }
 export function norm(v) { const m = v.reduce((a, q) => a + q, 0) / v.length, s = Math.sqrt(v.reduce((a, q) => a + (q - m) ** 2, 0) / v.length) + 3; return v.map(q => Math.round((q - m) / s * 100) / 100); }
 
-// Avgjør om du faktisk så på prikken. cmp: piksler per cm på skjermen
+// Merker blunk og tildekket øye ut fra hvor åpne øynene er akkurat nå, sammenlignet med sekundet før
+export class Blinker {
+  constructor() { this.h = []; this.last = -1e9; this.big = 0; this.n = 0; this.was = false; }
+  step(f, bl, t) {
+    if (!f) { this.last = t; return { shut: false, cover: false, ok: false, n: this.n }; }
+    const o = (f[4] + f[5]) / 2, h = this.h; h.push([o, bl, t]); while (h.length && t - h[0][2] > 1300) h.shift();
+    const q = (k, p) => { const v = h.map(a => a[k]).sort((a, b) => a - b); return v[Math.floor((v.length - 1) * p)]; }, ref = q(0, .7), rb = q(1, .3), big = this.big || ref;
+    const shut = o < .64 * ref || (bl - rb > .35 && o < .85 * ref) || (bl > .55 && o < .55 * big) || o < .35 * big;
+    const cover = !shut && Math.min(f[4], f[5]) < .4 * Math.max(f[4], f[5]);
+    if (shut && !this.was) this.n++; this.was = shut; if (shut || cover) this.last = t; else this.big = big + (Math.max(ref, .6 * big) - big) * .02;
+    return { shut, cover, ok: t - this.last > 130, n: this.n };
+  }
+}
+
+// Avgjør om du faktisk så på prikken. cmp: piksler per cm på skjermen. Svarer true, 'bort' eller 'retning'.
 export class Seer {
-  constructor(cmp) { this.cmp = cmp; this.seen = []; this.prov = null; this.W = 400; this.H = 700; }
-  reset(W, H) { this.seen = []; this.prov = null; this.W = W; this.H = H; }
+  constructor(cmp) { this.cmp = cmp; this.reset(400, 700); }
+  reset(W, H) { this.seen = []; this.prov = null; this.W = W; this.H = H; this.ps = 0; }
+  pose() { this.ps++; } // ny stilling: skjevheten er ny, så prikkene sammenlignes bare med dem i samme stilling
   mid(got) { const r = got.map(f => ray(geo(f))); return [0, 1].map(k => median(r.map(q => q[k]))); }
-  off() { return this.seen.length ? [0, 1].map(k => median(this.seen.map(q => q.m[k] - q.t[k]))) : [0, 0]; }
+  here() { return this.seen.filter(q => q.ps === this.ps); }
+  off() { const s = this.here(), v = s.length ? s : this.seen; return v.length ? [0, 1].map(k => median(v.map(q => q.m[k] - q.t[k]))) : [0, 0]; }
   ok(got, px, py) {
-    const { seen, prov, W, H, cmp } = this, m = this.mid(got), t = [(px - W / 2) / cmp, py / cmp], o = this.off();
-    if (seen.length < 2 ? Math.abs(m[0] - t[0]) > 14 || Math.abs(m[1] - t[1]) > 25 : Math.abs(m[0] - t[0] - o[0]) > 6.5 || Math.abs(m[1] - t[1] - o[1]) > 9) return false; // bort fra telefonen
+    const { prov, W, H, cmp } = this, S = this.here(), m = this.mid(got), t = [(px - W / 2) / cmp, py / cmp], o = this.off(), far = Math.max(1, median(got.map(f => Math.abs(f[17]))) / 4.5); // samme lille vinkelfeil blir flere cm når telefonen er langt unna
+    const lim = !this.seen.length ? [14, 25] : S.length < 2 ? [8, 11] : [6.5, 9], b = this.seen.length ? o : [0, 0];
+    if (Math.abs(m[0] - t[0] - b[0]) > lim[0] * far || Math.abs(m[1] - t[1] - b[1]) > lim[1] * far) return 'bort';
     // øynene må ha flyttet seg samme vei som prikken
-    const pr = seen.slice(-4).map(q => { const d = [t[0] - q.t[0], t[1] - q.t[1]], l = Math.hypot(...d); return l > 2 ? ((m[0] - q.m[0]) * d[0] + (m[1] - q.m[1]) * d[1]) / l / l : null; }).filter(v => v != null);
-    if (pr.length && median(pr) < .25) return false;
-    if (prov) { const p = got.map(f => gpred(prov, f)); if (Math.abs(median(p.map(q => q[1])) - py) > .22 * H || Math.abs(median(p.map(q => q[0])) - px) > .5 * W) return false; } // mot det Pace har lært så langt
+    const pr = S.slice(-4).map(q => { const d = [t[0] - q.t[0], t[1] - q.t[1]], l = Math.hypot(...d); return l > 2 ? ((m[0] - q.m[0]) * d[0] + (m[1] - q.m[1]) * d[1]) / l / l : null; }).filter(v => v != null);
+    if (pr.length && median(pr) < (pr.length < 2 ? .3 : PR0)) /* bare én å sammenligne med: litt strengere */ return 'retning';
+    if (prov && !S.length) { const p = got.map(f => gpred(prov, f)); if (Math.abs(median(p.map(q => q[1])) - py) > .36 * H) return 'retning'; } // første prikk i en ny stilling: litt romsligere
+    if (prov && S.length) { const at = f => gpred(prov, f), e = S.map(q => { const p = at(q.f); return [q.px - p[0], q.py - p[1]]; }), p = got.map(at), k = i => median(p.map(q => q[i])) + median(e.map(q => q[i])); if (Math.abs(k(1) - py) > PRY * H || Math.abs(k(0) - px) > .55 * W) return 'retning'; } // mot det Pace har lært så langt
     return true;
   }
   add(got, px, py) {
-    this.seen.push({ m: this.mid(got), t: [(px - this.W / 2) / this.cmp, py / this.cmp], f: got[0].slice(0, NL).map((_, j) => median(got.map(f => f[j]))), px, py });
+    this.seen.push({ ps: this.ps, m: this.mid(got), t: [(px - this.W / 2) / this.cmp, py / this.cmp], f: got[0].slice(0, NL).map((_, j) => median(got.map(f => f[j]))), px, py });
     const S = this.seen; if (S.length >= 6) this.prov = gfit(S.map(q => q.f), [S.map(q => q.px), S.map(q => q.py)], .1, 1, S.map(() => 1));
   }
 }
+const PR0 = .15, PRY = .26;

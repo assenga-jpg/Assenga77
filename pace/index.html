@@ -36,7 +36,7 @@ select{height:40px;border:1px solid var(--line);border-radius:10px;background:va
 #guide::before{content:"";position:absolute;left:max(5px,calc(50% - 336px));top:18px;width:4px;height:38px;border-radius:2px;background:var(--plum2);opacity:.55}
 #rw.go:not(.eye) #guide{opacity:1}
 #read{overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#okM{position:fixed;inset:0;z-index:60;display:none;place-content:center;justify-items:center;background:var(--bg);color:light-dark(#1f8a4c,#5fd08d);font:700 22px/1.2 Inter,sans-serif;pointer-events:none}#okM.on{display:grid}#okM .r{display:none}#okM.bad{color:light-dark(#8a5a00,#f0c057)}#okM.bad .g{display:none}#okM.bad .r{display:block}#okM svg{width:72px;height:72px;margin-bottom:6px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#okM{position:fixed;inset:0;z-index:60;display:none;place-content:center;justify-items:center;background:var(--bg);color:light-dark(#1f8a4c,#5fd08d);font:700 22px/1.2 Inter,sans-serif;pointer-events:none}#okM.on{display:grid}#tPz{position:fixed;inset:0;z-index:40;border:0;background:var(--bg);display:grid;place-content:center;gap:8px;text-align:center;font-size:18px;color:var(--ink)}#tPz[hidden]{display:none}#tPz b{font-size:30px}#okM .r{display:none}#okM.bad{color:light-dark(#8a5a00,#f0c057)}#okM.bad .g{display:none}#okM.bad .r{display:block}#okM svg{width:72px;height:72px;margin-bottom:6px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #mv{position:relative;padding-top:.05px}
 #rw.go #mv{will-change:transform}
 #text{max-width:680px;margin:0 auto;padding:0 20px;font:var(--fs,19px)/1.7 Literata,Georgia,serif}
@@ -436,7 +436,7 @@ function drawTest(){
     el.innerHTML=steps(0)+'<h1>'+esc(t('t0h'))+'</h1><p class="lead">'+esc(t('t0p'))+'</p><ul class="how">'+t('t0list').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="acts"><button class="btn" id="tGo">'+esc(t('start'))+'</button><button class="btn alt" id="tSkip">'+esc(t('skip'))+'</button></div>';
   } else if(s===1||s===3){
     const k=s===1?'a':'b';
-    el.innerHTML=steps(s)+(T.msg?'<p class="warn" id="tAgain">'+esc(T.msg)+'</p>':'')+'<p class="lead" style="margin-bottom:8px">'+esc(s===1?t('readA'):t('readB'))+' · '+esc(k==='a'?'Ruth 1:1–14 (WEB)':'Ruth 2:1–12 (Douay-Rheims)')+'</p><div class="passage">'+DATA.test[k].map(esc).join(' ')+'</div><button class="btn" id="tDone">'+esc(t('done'))+'</button>';
+    el.innerHTML=steps(s)+(T.msg?'<p class="warn" id="tAgain">'+esc(T.msg)+'</p>':'')+'<p class="lead" style="margin-bottom:8px">'+esc(s===1?t('readA'):t('readB'))+' · '+esc(k==='a'?'Ruth 1:1–14 (WEB)':'Ruth 2:1–12 (Douay-Rheims)')+'</p><div class="passage">'+DATA.test[k].map(esc).join(' ')+'</div><button class="btn" id="tDone">'+esc(t('done'))+'</button> <button class="btn alt" id="tPause">Pause</button><button id="tPz" hidden><b>Pause</b><span>'+esc(st.lang==='no'?'Tiden står stille. Trykk for å fortsette.':'The clock is stopped. Tap to continue.')+'</span></button>'; T.pz=0;
     T['t0'+k]=performance.now(); T.msg=''; window.paceEye?.watch?.(true); $('test').scrollTop=0;
   } else if(s===2||s===4){
     const k=s===2?'a':'b';
@@ -486,6 +486,7 @@ $('test').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.id==='tGo'){T={step:1,ans:{a:[],b:[]}};drawTest();}
   else if(b.id==='tSkip'){window.paceEye?.watch?.(false);closeTest();window.paceEye?.flow?.(null);}
+  else if(b.id==='tPause'||b.id==='tPz'){const on=b.id==='tPause',k=T.step===1?'a':'b';if(on)T.pz=performance.now();else{T['t0'+k]+=performance.now()-T.pz;T.pz=0;}$('tPz').hidden=!on;window.paceEye?.watch?.('pause');}
   else if(b.id==='tDone'){
     const k=T.step===1?'a':'b',sec=(performance.now()-T['t0'+k])/1000,saw=window.paceEye?.watch?.(false),n=DATA.test[k].reduce((a,x)=>a+cost(x)[0],0),L=st.lang==='no';
     // Umulig rask, eller kameraet så at du ikke så på teksten: prøv igjen (høyst to ganger per tekst)
@@ -526,6 +527,6 @@ hot?.ready ? hot.ready(start) : start(hot?.data??{});
 document.fonts?.ready?.then(()=>place());
 }
 </script>
-<script type="module" src="eye.js?v=12"></script>
+<script type="module" src="eye.js?v=13"></script>
 </body>
 </html>
