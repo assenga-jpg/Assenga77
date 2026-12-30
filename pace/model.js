@@ -164,7 +164,7 @@ export class Blinker {
 // Avgjør om du faktisk så på prikken. cmp: piksler per cm på skjermen. Svarer true, 'bort' eller 'retning'.
 export class Seer {
   constructor(cmp) { this.cmp = cmp; this.reset(400, 700); }
-  reset(W, H) { this.seen = []; this.prov = null; this.W = W; this.H = H; this.ps = 0; }
+  reset(W, H) { this.seen = []; this.prov = null; this.gap = [0, 0]; this.W = W; this.H = H; this.ps = 0; }
   pose() { this.ps++; } // ny stilling: skjevheten er ny, så prikkene sammenlignes bare med dem i samme stilling
   mid(got) { const r = got.map(f => ray(geo(f))); return [0, 1].map(k => median(r.map(q => q[k]))); }
   here() { return this.seen.filter(q => q.ps === this.ps); }
@@ -172,6 +172,7 @@ export class Seer {
   ok(got, px, py) {
     const { prov, W, H, cmp } = this, S = this.here(), m = this.mid(got), t = [(px - W / 2) / cmp, py / cmp], o = this.off(), far = Math.max(1, median(got.map(f => Math.abs(f[17]))) / 4.5); // samme lille vinkelfeil blir flere cm når telefonen er langt unna
     const lim = !this.seen.length ? [14, 25] : S.length < 2 ? [8, 11] : [6.5, 9], b = this.seen.length ? o : [0, 0];
+    this.gap = [0, 1].map(k => (m[k] - t[k] - b[k]) / lim[k]); // hvor blikket traff i forhold til prikken, så Pace kan si hvilken vei
     if (Math.abs(m[0] - t[0] - b[0]) > lim[0] * far || Math.abs(m[1] - t[1] - b[1]) > lim[1] * far) return 'bort';
     // øynene må ha flyttet seg samme vei som prikken
     const pr = S.slice(-4).map(q => { const d = [t[0] - q.t[0], t[1] - q.t[1]], l = Math.hypot(...d); return l > 2 ? ((m[0] - q.m[0]) * d[0] + (m[1] - q.m[1]) * d[1]) / l / l : null; }).filter(v => v != null);

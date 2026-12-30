@@ -367,7 +367,7 @@ function tick(){
   requestAnimationFrame(tick);
 }
 let tt;
-function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),Math.max(2200,m.length*65))}
 function save(){store.set('wpm',st.wpm);store.set('hx',st.hx);store.set('tested',st.tested);store.set('ch',st.ch);store.set('tr',st.tr);store.set('lang',st.lang);hot?.snapshot?.(()=>({p:st.p}));}
 function toggle(){ if(st.p>=vEls.length-0.01){st.p=0;place();} st.playing=!st.playing; commit(); vel=0; lastNow=-1; setPlayIcon(); if(!st.playing) toast(t('paused')); }
 
@@ -436,7 +436,7 @@ function drawTest(){
     el.innerHTML=steps(0)+'<h1>'+esc(t('t0h'))+'</h1><p class="lead">'+esc(t('t0p'))+'</p><ul class="how">'+t('t0list').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="acts"><button class="btn" id="tGo">'+esc(t('start'))+'</button><button class="btn alt" id="tSkip">'+esc(t('skip'))+'</button></div>';
   } else if(s===1||s===3){
     const k=s===1?'a':'b';
-    el.innerHTML=steps(s)+(T.msg?'<p class="warn" id="tAgain">'+esc(T.msg)+'</p>':'')+'<p class="lead" style="margin-bottom:8px">'+esc(s===1?t('readA'):t('readB'))+' · '+esc(k==='a'?'Ruth 1:1–14 (WEB)':'Ruth 2:1–12 (Douay-Rheims)')+'</p><div class="passage">'+DATA.test[k].map(esc).join(' ')+'</div><button class="btn" id="tDone">'+esc(t('done'))+'</button> <button class="btn alt" id="tPause">Pause</button><button id="tPz" hidden><b>Pause</b><span>'+esc(st.lang==='no'?'Tiden står stille. Trykk for å fortsette.':'The clock is stopped. Tap to continue.')+'</span></button>'; T.pz=0;
+    el.innerHTML=steps(s)+(T.msg?'<p class="warn" id="tAgain">'+esc(T.msg)+'</p>':'')+'<p class="lead" style="margin-bottom:8px">'+esc(s===1?t('readA'):t('readB'))+' · '+esc(k==='a'?'Ruth 1:1–14 (WEB)':'Ruth 2:1–12 (Douay-Rheims)')+'<br><b>'+esc(st.lang==='no'?'Trykk hvor som helst for pause.':'Tap anywhere to pause.')+'</b></p><div class="passage">'+DATA.test[k].map(esc).join(' ')+'</div><button class="btn" id="tDone">'+esc(t('done'))+'</button> <button class="btn alt" id="tPause">Pause</button><button id="tPz" hidden><b>Pause</b><span>'+esc(st.lang==='no'?'Tiden står stille. Trykk for å fortsette.':'The clock is stopped. Tap to continue.')+'</span></button>'; T.pz=0;
     T['t0'+k]=performance.now(); T.msg=''; window.paceEye?.watch?.(true); $('test').scrollTop=0;
   } else if(s===2||s===4){
     const k=s===2?'a':'b';
@@ -483,14 +483,14 @@ function compute(){
   store.set('res',{base,hx,score,memF,final:T.final,tooFast:T.tooFast,ta:T.ta,tb:T.tb,na:ca[0],nb:cb[0],hb:cb[1],ans:T.ans});
 }
 $('test').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return;
+  const b=e.target.closest('button')||$('tPause'); if(!b) return; // trykk hvor som helst mens du leser: pause
   if(b.id==='tGo'){T={step:1,ans:{a:[],b:[]}};drawTest();}
   else if(b.id==='tSkip'){window.paceEye?.watch?.(false);closeTest();window.paceEye?.flow?.(null);}
   else if(b.id==='tPause'||b.id==='tPz'){const on=b.id==='tPause',k=T.step===1?'a':'b';if(on)T.pz=performance.now();else{T['t0'+k]+=performance.now()-T.pz;T.pz=0;}$('tPz').hidden=!on;window.paceEye?.watch?.('pause');}
   else if(b.id==='tDone'){
     const k=T.step===1?'a':'b',sec=(performance.now()-T['t0'+k])/1000,saw=window.paceEye?.watch?.(false),n=DATA.test[k].reduce((a,x)=>a+cost(x)[0],0),L=st.lang==='no';
     // Umulig rask, eller kameraet så at du ikke så på teksten: prøv igjen (høyst to ganger per tekst)
-    const why=n*60/sec>600?(L?'Det gikk for fort til å være lesing. Les teksten i vanlig tempo.':'That was too fast to be reading. Read the text at your normal pace.'):saw!=null&&saw<.6?(L?'Pace så at du ikke så på teksten hele tiden. Les den én gang til.':'Pace saw that you were not looking at the text the whole time. Read it once more.'):'';
+    const why=n*60/sec>600?(L?'Det gikk for fort til å være lesing. Les teksten i vanlig tempo.':'That was too fast to be reading. Read the text at your normal pace.'):saw!=null&&saw<.6?(L?'Pace så ikke øynene dine på teksten hele tiden. Hold hele ansiktet foran telefonen, og les til du er ferdig. Trenger du en pause, trykk på skjermen.':'Pace did not see your eyes on the text the whole time. Keep your whole face in front of the phone and read to the end. If you need a break, tap the screen.'):'';
     if(why&&(T['r'+k]||0)<2){T['r'+k]=(T['r'+k]||0)+1;okMark(false);T.msg=why;drawTest();return;}
     if(!why&&saw!=null)okMark(); T['t'+k]=sec;T.step++;drawTest();}
   else if(b.classList.contains('opt')){T.ans[b.dataset.k][+b.dataset.q]=+b.dataset.o;b.parentElement.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));}
@@ -527,6 +527,6 @@ hot?.ready ? hot.ready(start) : start(hot?.data??{});
 document.fonts?.ready?.then(()=>place());
 }
 </script>
-<script type="module" src="eye.js?v=13"></script>
+<script type="module" src="eye.js?v=14"></script>
 </body>
 </html>
